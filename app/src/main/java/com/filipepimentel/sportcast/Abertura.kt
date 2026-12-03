@@ -66,20 +66,14 @@ class Abertura(contexto: Context, deitado: Boolean) : FrameLayout(contexto) {
         val ladoIcone = (menor * 0.17f).coerceIn(56f, 84f).toInt()
         val icone = ImageView(contexto).apply {
             setImageResource(R.drawable.icone_redondo)
-            val folga = contexto.dp(3)
-            setPadding(folga, folga, folga, folga)
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(AZUL)
-            }
         }
-        // Nome da app desenhado (maiúsculas em duas linhas, com o E em três barras)
+        // Nome da app com o tipo de letra do logótipo (imagem)
         val nome = ImageView(contexto).apply {
             setImageResource(R.drawable.nome_app)
             adjustViewBounds = true
             contentDescription = "SportCast"
         }
-        val alturaNome = (menor * 0.11f).coerceIn(34f, 48f).toInt()
+        val alturaNome = (menor * 0.14f).coerceIn(40f, 56f).toInt()
         val cabeca = LinearLayout(contexto).apply {
             gravity = Gravity.CENTER
             addView(icone, LinearLayout.LayoutParams(contexto.dp(ladoIcone), contexto.dp(ladoIcone)))

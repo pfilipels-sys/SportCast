@@ -1,0 +1,93 @@
+package com.filipepimentel.sportcast
+
+import android.content.Context
+
+enum class Proporcao(val titulo: String) {
+    AUTOMATICA("Automática (ecrã inteiro)"),
+    HORIZONTAL("16:9 ao baixo"),
+    VERTICAL("9:16 ao alto"),
+}
+
+data class Definicoes(
+    var qualidade: String = "720",
+    var proporcao: Proporcao = Proporcao.AUTOMATICA,
+    var destaques: Boolean = true,
+    var avisarVersoes: Boolean = true,
+    var transparenciaBotoes: Int = TRANSPARENCIA_DOS_BOTOES,
+    var patrocinioTexto: String = "",
+    var patrocinioLogo: String = "",
+)
+
+/** Guarda o jogo e as opções no telemóvel. */
+class Memoria(contexto: Context) {
+    private val dados = contexto.getSharedPreferences("jogo", Context.MODE_PRIVATE)
+
+    fun guardar(jogo: Jogo, definicoes: Definicoes) {
+        val e = dados.edit()
+        for ((chave, equipa) in listOf("casa" to jogo.casa, "fora" to jogo.fora)) {
+            e.putString("$chave.nome", equipa.nome)
+            e.putInt("$chave.cor", equipa.cor)
+            e.putInt("$chave.golos", equipa.golos)
+            e.putInt("$chave.sets", equipa.sets)
+            e.putInt("$chave.pontos", equipa.pontos)
+            e.putInt("$chave.faltas", equipa.faltas)
+            e.putString("$chave.logo", equipa.logo)
+            e.putString("$chave.exclusoes", equipa.exclusoes.joinToString(","))
+        }
+        e.putString("desporto", jogo.desporto.name)
+        e.putString("historico", jogo.historico.joinToString(","))
+        e.putBoolean("tiebreak", jogo.tiebreak)
+        e.putString("servidor", jogo.servidor.name)
+        e.putString("inicio-tiebreak", jogo.inicioTb.name)
+        e.putString("terminado", jogo.terminado?.name.orEmpty())
+        e.putInt("parte", jogo.parte)
+        e.putInt("segundos", jogo.segundos)
+        e.putString("posicao", jogo.posicao.name)
+        e.putBoolean("emblema", jogo.mostrarEmblema)
+        e.putString("qualidade", definicoes.qualidade)
+        e.putString("proporcao", definicoes.proporcao.name)
+        e.putBoolean("destaques", definicoes.destaques)
+        e.putBoolean("avisar-versoes", definicoes.avisarVersoes)
+        e.putInt("transparencia-botoes", definicoes.transparenciaBotoes)
+        e.putString("patrocinio-texto", definicoes.patrocinioTexto)
+        e.putString("patrocinio-logo", definicoes.patrocinioLogo)
+        e.apply()
+    }
+
+    /** O cronómetro recomeça sempre em pausa. */
+    fun carregar(jogo: Jogo): Definicoes {
+        // O desporto primeiro: as partes e as regras dependem dele
+        jogo.restaurarDesporto(Desporto.porNome(dados.getString("desporto", null)))
+        for ((chave, equipa) in listOf("casa" to jogo.casa, "fora" to jogo.fora)) {
+            equipa.nome = dados.getString("$chave.nome", null) ?: equipa.nome
+            equipa.cor = dados.getInt("$chave.cor", equipa.cor)
+            equipa.golos = dados.getInt("$chave.golos", 0)
+            equipa.sets = dados.getInt("$chave.sets", 0)
+            equipa.pontos = dados.getInt("$chave.pontos", 0)
+            equipa.faltas = dados.getInt("$chave.faltas", 0)
+            equipa.logo = dados.getString("$chave.logo", "").orEmpty()
+            equipa.exclusoes = dados.getString("$chave.exclusoes", "").orEmpty()
+                .split(",").mapNotNull { it.toIntOrNull() }
+        }
+        jogo.historico = dados.getString("historico", "").orEmpty().split(",").filter { it.isNotEmpty() }
+        jogo.tiebreak = dados.getBoolean("tiebreak", false)
+        jogo.servidor = Lado.entries.firstOrNull { it.name == dados.getString("servidor", null) } ?: Lado.CASA
+        jogo.inicioTb = Lado.entries.firstOrNull { it.name == dados.getString("inicio-tiebreak", null) } ?: Lado.CASA
+        jogo.terminado = Lado.entries.firstOrNull { it.name == dados.getString("terminado", null) }
+        jogo.parte = dados.getInt("parte", 0).coerceIn(0, jogo.partes.lastIndex)
+        jogo.segundos = dados.getInt("segundos", 0)
+        jogo.posicao = Posicao.entries.firstOrNull { it.name == dados.getString("posicao", null) }
+            ?: Posicao.CIMA_ESQUERDA
+        jogo.mostrarEmblema = dados.getBoolean("emblema", true)
+        return Definicoes(
+            qualidade = dados.getString("qualidade", null) ?: "720",
+            proporcao = Proporcao.entries.firstOrNull { it.name == dados.getString("proporcao", null) }
+                ?: Proporcao.AUTOMATICA,
+            destaques = dados.getBoolean("destaques", true),
+            avisarVersoes = dados.getBoolean("avisar-versoes", true),
+            transparenciaBotoes = dados.getInt("transparencia-botoes", TRANSPARENCIA_DOS_BOTOES).coerceIn(0, 100),
+            patrocinioTexto = dados.getString("patrocinio-texto", "").orEmpty(),
+            patrocinioLogo = dados.getString("patrocinio-logo", "").orEmpty(),
+        )
+    }
+}

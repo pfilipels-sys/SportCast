@@ -81,6 +81,22 @@ class ContaTest {
     }
 
     @Test
+    fun impressaoDigitalSoAbreSeFoiAtivada() {
+        Conta.criar(contexto, "Filipe", "campeao2026".toCharArray())
+        Conta.bloquear()
+        assertFalse(Conta.biometriaAtiva(contexto))
+        assertFalse(Conta.entrarComBiometria(contexto))
+        assertFalse(Conta.sessaoAberta)
+        Conta.definirBiometria(contexto, true)
+        assertTrue(Conta.entrarComBiometria(contexto))
+        assertTrue(Conta.sessaoAberta)
+        // Apagar a conta desliga-a
+        Conta.apagarTudo(contexto)
+        assertFalse(Conta.biometriaAtiva(contexto))
+        assertFalse(Conta.entrarComBiometria(contexto))
+    }
+
+    @Test
     fun esquecerApagaAContaEOsDados() {
         Conta.criar(contexto, "Filipe", "campeao2026".toCharArray())
         contexto.getSharedPreferences("jogo", 0).edit().putString("qualquer", "coisa").commit()

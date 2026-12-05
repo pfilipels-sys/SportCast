@@ -134,6 +134,14 @@ class LoginActivity : Activity() {
         principal = botao(if (criar) "CRIAR E ENTRAR" else "ENTRAR", "login-entrar", AZUL) { confirmar(criar) }
         coluna.addView(principal, LinearLayout.LayoutParams(MATCH_PARENT, dp(52)).apply { topMargin = dp(6) })
 
+        val comBiometria = !criar && Conta.biometriaAtiva(this) && Biometria.disponivel(this)
+        if (comBiometria) {
+            coluna.addView(
+                botao("👆 USAR IMPRESSÃO DIGITAL", "login-biometria", VERDE) { impressaoDigital() },
+                LinearLayout.LayoutParams(MATCH_PARENT, dp(52)).apply { topMargin = dp(10) },
+            )
+        }
+
         if (!criar) {
             coluna.addView(TextView(this).apply {
                 text = "Esqueci-me da palavra-passe"
@@ -158,6 +166,38 @@ class LoginActivity : Activity() {
             WindowInsetsCompat.CONSUMED
         }
         setContentView(raiz)
+        // Ao abrir, a impressão digital é pedida logo, sem ser preciso tocar em nada
+        if (comBiometria) raiz.post { impressaoDigital() }
+    }
+
+    private fun impressaoDigital() {
+        if (aTrabalhar) return
+        Biometria.pedir(this, "SportCast", "Confirme a sua impressão digital para entrar") { certo ->
+            if (certo && Conta.entrarComBiometria(this)) abrirAplicacao()
+        }
+    }
+
+    /** Na primeira entrada com a palavra-passe, pergunta uma vez se quer usar a impressão digital. */
+    private fun oferecerBiometria(seguir: () -> Unit) {
+        if (!Biometria.disponivel(this) || Conta.biometriaPerguntada(this)) {
+            seguir()
+            return
+        }
+        AlertDialog.Builder(temaDeJanela())
+            .setTitle("Entrar com a impressão digital?")
+            .setMessage("Da próxima vez pode abrir a SportCast só com a sua impressão digital. A palavra-passe continua a funcionar.")
+            .setCancelable(false)
+            .setNegativeButton("Agora não") { _, _ ->
+                Conta.naoQuerBiometria(this)
+                seguir()
+            }
+            .setPositiveButton("Ativar") { _, _ ->
+                Biometria.pedir(this, "Ativar impressão digital", "Confirme a sua impressão digital") { certo ->
+                    if (certo) Conta.definirBiometria(this, true) else Conta.naoQuerBiometria(this)
+                    seguir()
+                }
+            }
+            .show()
     }
 
     private fun botao(texto: String, marca: String, cor: Int, acao: () -> Unit) =
@@ -197,7 +237,7 @@ class LoginActivity : Activity() {
                 aTrabalhar = false
                 principal.isEnabled = true
                 when (resultado) {
-                    Resultado.Certo -> abrirAplicacao()
+                    Resultado.Certo -> oferecerBiometria { abrirAplicacao() }
                     is Resultado.Errado -> {
                         passe.setText("")
                         dizer("Utilizador ou palavra-passe errados. Ainda tem ${resultado.restantes} tentativa(s).")

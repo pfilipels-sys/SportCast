@@ -145,6 +145,26 @@ object Conta {
         return passeCerta && nomeCerto
     }
 
+    /** Entrar com a impressão digital (já reconhecida pelo sistema). Só vale se o utilizador a ativou. */
+    fun entrarComBiometria(c: Context): Boolean {
+        if (!biometriaAtiva(c)) return false
+        abrirSessao()
+        return true
+    }
+
+    fun biometriaAtiva(c: Context) = existe(c) && dados(c).getBoolean("biometria", false)
+
+    fun definirBiometria(c: Context, ligada: Boolean) {
+        dados(c).edit().putBoolean("biometria", ligada).putBoolean("biometria_perguntada", true).commit()
+    }
+
+    /** Já se perguntou ao utilizador, uma vez, se queria entrar com a impressão digital? */
+    fun biometriaPerguntada(c: Context) = dados(c).getBoolean("biometria_perguntada", false)
+
+    fun naoQuerBiometria(c: Context) {
+        dados(c).edit().putBoolean("biometria_perguntada", true).commit()
+    }
+
     private fun abrirSessao() {
         sessaoAberta = true
         saiuEm = 0

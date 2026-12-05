@@ -189,6 +189,28 @@ class EcraOpcoes(
             ),
             contexto.margens(),
         )
+        if (Biometria.disponivel(atividade)) {
+            conteudo.addView(CheckBox(contexto).apply {
+                text = "Entrar com a impressão digital"
+                tag = "biometria"
+                isChecked = Conta.biometriaAtiva(atividade)
+                setOnCheckedChangeListener { caixa, ligada ->
+                    if (ligada == Conta.biometriaAtiva(atividade)) return@setOnCheckedChangeListener
+                    if (!ligada) {
+                        Conta.definirBiometria(atividade, false)
+                    } else {
+                        // Liga-se só depois de a impressão digital ser reconhecida
+                        caixa.isChecked = false
+                        Biometria.pedir(atividade, "Ativar impressão digital", "Confirme a sua impressão digital") { certo ->
+                            if (certo) {
+                                Conta.definirBiometria(atividade, true)
+                                caixa.isChecked = true
+                            }
+                        }
+                    }
+                }
+            })
+        }
 
         zoom?.let { texto ->
             caixa()

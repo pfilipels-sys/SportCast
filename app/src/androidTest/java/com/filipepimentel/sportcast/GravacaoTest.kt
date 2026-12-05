@@ -107,6 +107,13 @@ class GravacaoTest {
         SystemClock.sleep(150)
     }
 
+    /** Abre o ⚙ e toca numa linha do menu Definições (menu-equipas, menu-comando, menu-JOGO...). */
+    private fun definicao(linha: String) {
+        tocar("opcoes")
+        onView(withTagValue(equalTo<Any>("menu-$linha"))).inRoot(isDialog()).perform(click())
+        SystemClock.sleep(150)
+    }
+
     private fun texto(marca: String): String = naVista(marca) { (it as TextView).text.toString() }
 
     private fun esperar(oque: String, ms: Long = 40_000, condicao: () -> Boolean) {
@@ -402,8 +409,7 @@ class GravacaoTest {
         assertTrue("Juntar os dedos devia afastar: $aproximado -> ${zoomNoEcra()}", zoomNoEcra() < aproximado)
         // Dois dedos em cima dos botões não podem marcar golos
         assertEquals("+1\nCASFM", texto("mais-casa"))
-        tocar("zoom")
-        tocar("opcoes")
+        definicao("VIDEO")
         onView(withTagValue(equalTo<Any>("info-camaras"))).inRoot(isDialog()).perform(scrollTo(), click())
         // A câmara tem de dizer que está a entregar imagens (é assim que se confirma a lente)
         onView(withSubstring("Agora: imagens recebidas")).inRoot(isDialog())
@@ -420,14 +426,19 @@ class GravacaoTest {
     @Test
     fun opcoesMudamAsEquipasEFicamGuardadas() {
         abrir()
-        tocar("opcoes")
+        definicao("MARCADOR")
         captura("opcoes")
+        noDialogo("emblema").perform(scrollTo(), click())
+        botaoDoDialogo(android.R.id.button1)
+        definicao("VIDEO")
+        noDialogo("qualidade-1080").perform(scrollTo(), click())
+        botaoDoDialogo(android.R.id.button1)
+        SystemClock.sleep(3_000)
+        definicao("JOGO")
         noDialogo("nome-Equipa da casa").perform(scrollTo(), replaceText("BENFICA"))
         noDialogo("nome-Equipa de fora").perform(scrollTo(), replaceText("SPORTING"))
         noDialogo("minutos").perform(scrollTo(), replaceText("12"))
         noDialogo("segundos").perform(scrollTo(), replaceText("30"))
-        noDialogo("qualidade-1080").perform(scrollTo(), click())
-        noDialogo("emblema").perform(scrollTo(), click())
         noDialogo("novo-jogo").perform(scrollTo())
         captura("opcoes-fim")
         botaoDoDialogo(android.R.id.button1)
@@ -508,7 +519,7 @@ class GravacaoTest {
     @Test
     fun jogadoresDeUmaEquipaGuardamSe() {
         abrir()
-        tocar("equipas")
+        definicao("equipas")
         noDialogo("equipa-sigla").perform(scrollTo(), replaceText("casfm"))
         noDialogo("equipa-guardar").perform(scrollTo(), click())
         noDialogo("jogadores-CASFM").perform(scrollTo(), click())
@@ -544,7 +555,7 @@ class GravacaoTest {
     @Test
     fun equipasGuardadasEscolhemSeComUmToque() {
         abrir()
-        tocar("equipas")
+        definicao("equipas")
         fun criar(sigla: String, nome: String, cor: String) {
             noDialogo("equipa-sigla").perform(scrollTo(), replaceText(sigla))
             noDialogo("equipa-nome").perform(scrollTo(), replaceText(nome))
@@ -564,7 +575,7 @@ class GravacaoTest {
         esperar("escolher as equipas") { texto("mais-casa").contains("BENFICA") && texto("mais-fora").contains("SCP") }
         val ficheiro = File(contexto.filesDir, "equipas.json")
         assertEquals(listOf("BENFICA", "SCP"), Equipas.ler(ficheiro.readText()).map { it.sigla })
-        tocar("equipas")
+        definicao("equipas")
         noDialogo("apagar-SCP").perform(scrollTo(), click())
         confirmar("Apagar equipa?")
         SystemClock.sleep(500)
@@ -659,7 +670,7 @@ class GravacaoTest {
         val (largura, altura) = tamanhoNoAviso()
         assertTrue("Devia ser ao alto: $largura×$altura", altura > largura)
 
-        tocar("opcoes")
+        definicao("VIDEO")
         noDialogo("proporcao-HORIZONTAL").perform(scrollTo(), click())
         botaoDoDialogo(android.R.id.button1)
         esperar("rodar o ecrã") { aoBaixo() && naVista("gravar") { it.isEnabled } }
@@ -676,7 +687,7 @@ class GravacaoTest {
     @Test
     fun comandoRemotoRecebePedidos() {
         abrir()
-        tocar("comando")
+        definicao("comando")
         captura("comando")
         noDialogo("codigo-camara").check(matches(isDisplayed()))
         botaoDoDialogo(android.R.id.button2)
@@ -697,7 +708,7 @@ class GravacaoTest {
         ligacaoVerdadeira()
 
         // Passa a ser o comando de outro telemóvel e volta a filmar
-        tocar("comando")
+        definicao("comando")
         noDialogo("codigo-ligar").perform(scrollTo(), replaceText("ZZZZZZ"))
         noDialogo("ligar-comando").perform(scrollTo(), click())
         esperar("abrir a consola", 30_000) {

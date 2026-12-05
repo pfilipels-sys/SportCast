@@ -16,9 +16,19 @@ import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 
-/** Janela "Opções". */
+/** Cada família de opções abre na sua própria janela. */
+enum class Familia(val titulo: String, val icone: String, val resumo: String) {
+    JOGO("Jogo", "🏆", "Equipas, cores e tempo inicial"),
+    MARCADOR("Marcador", "📊", "Posição, emblema e patrocinador"),
+    VIDEO("Vídeo e câmara", "🎥", "Proporção, qualidade, zoom e destaques"),
+    ACESSO("Acesso e segurança", "🔒", "Bloquear, palavra-passe e impressão digital"),
+    APLICACAO("Aplicação", "📱", "Botões e atualizações"),
+}
+
+/** Janela com as opções de uma [Familia]. */
 class EcraOpcoes(
     private val atividade: Activity,
+    private val familia: Familia,
     private val jogo: Jogo,
     private val definicoes: Definicoes,
     private val aGravar: Boolean,
@@ -28,6 +38,7 @@ class EcraOpcoes(
     private val pedirLogoPatrocinio: () -> Unit,
     private val aoGuardar: (mudouCamara: Boolean) -> Unit,
     private val aoFechar: () -> Unit,
+    private val aoVoltar: () -> Unit = {},
 ) {
     private var logoDoPatrocinio = definicoes.patrocinioLogo
     private var imagemPatrocinio: android.widget.ImageView? = null
@@ -59,18 +70,21 @@ class EcraOpcoes(
         var conteudo = pagina
 
         /** Abre uma caixa de cantos arredondados; o que se acrescentar a seguir fica lá dentro. */
-        fun caixa() {
+        fun caixa(de: Familia) {
             val c = LinearLayout(contexto).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(contexto.dp(14), contexto.dp(4), contexto.dp(14), contexto.dp(12))
                 pintar(0xFF111827.toInt(), 16)
             }
-            pagina.addView(c, LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, contexto.dp(6), 0, contexto.dp(6)) })
+            // As caixas das outras famílias são construídas mas nunca chegam ao ecrã
+            if (de == familia) {
+                pagina.addView(c, LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, contexto.dp(6), 0, contexto.dp(6)) })
+            }
             conteudo = c
         }
 
         fun campos(rotulo: String, equipa: Equipa): Pair<EditText, EscolhaDeCor> {
-            caixa()
+            caixa(Familia.JOGO)
             conteudo.addView(contexto.titulo(rotulo))
             val nome = contexto.campo(equipa.nome, "nome-$rotulo", Jogo.MAXIMO_NOME)
             val cor = EscolhaDeCor(contexto, equipa.cor)
@@ -81,7 +95,7 @@ class EcraOpcoes(
         val casa = campos("Equipa da casa", jogo.casa)
         val fora = campos("Equipa de fora", jogo.fora)
 
-        caixa()
+        caixa(Familia.JOGO)
         conteudo.addView(contexto.titulo("Tempo inicial (minutos : segundos)"))
         fun numero(valor: Int, marca: String) = EditText(contexto).apply {
             setText(valor.toString())
@@ -96,6 +110,7 @@ class EcraOpcoes(
         val segundosAoAbrir = segundos.text.toString()
         conteudo.addView(contexto.linha(minutos, TextView(contexto).apply { text = ":" }, segundos))
 
+        caixa(Familia.MARCADOR)
         conteudo.addView(contexto.titulo("Posição do marcador"))
         val posicao = Spinner(contexto).apply {
             adapter = ArrayAdapter(
@@ -106,7 +121,7 @@ class EcraOpcoes(
         conteudo.addView(posicao)
 
         fun grupo(titulo: String, marca: String, valores: List<Pair<String, String>>, atual: String, nova: Boolean = false): () -> String {
-            if (nova) caixa()
+            if (nova) caixa(Familia.VIDEO)
             conteudo.addView(contexto.titulo(titulo))
             val grupo = RadioGroup(contexto)
             val botoes = valores.map { (valor, texto) ->
@@ -137,7 +152,7 @@ class EcraOpcoes(
             isChecked = ligada
             conteudo.addView(this)
         }
-        caixa()
+        caixa(Familia.MARCADOR)
         conteudo.addView(contexto.titulo("Rodapé do patrocinador"))
         val patrocinioTexto = contexto.campo(definicoes.patrocinioTexto, "patrocinio-texto", 200, "Texto a rolar (vazio = só o logótipo)")
             .apply { inputType = android.text.InputType.TYPE_CLASS_TEXT }
@@ -151,13 +166,14 @@ class EcraOpcoes(
         ))
         conteudo.addView(estadoPatrocinio)
         desenharLogoPatrocinio()
-        caixa()
-        conteudo.addView(contexto.titulo("Outras opções"))
+        caixa(Familia.MARCADOR)
         val emblema = escolha("Mostrar logótipo SportCast no marcador do vídeo", "emblema", jogo.mostrarEmblema)
+        caixa(Familia.VIDEO)
         val destaques = escolha("Botão Destaque (10 s antes e 10 s depois)", "destaques-ligados", definicoes.destaques)
+        caixa(Familia.APLICACAO)
         val avisarVersoes = escolha("Avisar quando houver uma versão nova para descarregar", "avisar-versoes", definicoes.avisarVersoes)
 
-        caixa()
+        caixa(Familia.APLICACAO)
         val textoTransparencia = TextView(contexto).apply { setPadding(0, contexto.dp(12), 0, 0) }
         val transparencia = android.widget.SeekBar(contexto).apply {
             tag = "transparencia-botoes"
@@ -174,7 +190,7 @@ class EcraOpcoes(
         conteudo.addView(textoTransparencia)
         conteudo.addView(transparencia)
 
-        caixa()
+        caixa(Familia.ACESSO)
         conteudo.addView(contexto.titulo("Acesso"))
         conteudo.addView(
             contexto.linha(
@@ -213,7 +229,7 @@ class EcraOpcoes(
         }
 
         zoom?.let { texto ->
-            caixa()
+            caixa(Familia.VIDEO)
             conteudo.addView(TextView(contexto).apply {
                 text = texto
                 tag = "limites-zoom"
@@ -236,10 +252,10 @@ class EcraOpcoes(
                 janela?.dismiss()
             }
         }
-        pagina.addView(novo, contexto.margens())
+        if (familia == Familia.JOGO) pagina.addView(novo, contexto.margens())
 
         janela = AlertDialog.Builder(contexto)
-            .setTitle("Opções")
+            .setTitle("${familia.icone} ${familia.titulo}")
             .setView(ScrollView(contexto).apply { addView(pagina) })
             .setPositiveButton("Guardar") { _, _ ->
                 fun aplicar(equipa: Equipa, c: Pair<EditText, EscolhaDeCor>) {
@@ -277,6 +293,7 @@ class EcraOpcoes(
                 aoGuardar(mudouCamara)
             }
             .setNegativeButton("Cancelar", null)
+            .setNeutralButton("‹ Definições") { _, _ -> aoVoltar() }
             .setOnDismissListener { aoFechar() }
             .show()
     }

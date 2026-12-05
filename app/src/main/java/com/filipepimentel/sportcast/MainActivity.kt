@@ -1009,12 +1009,21 @@ class MainActivity : ComponentActivity(), Acoes {
         ecra.mostrarComandos(comandosVisiveis)
     }
 
+    /** O botão ⚙: atalhos e famílias de opções. */
     override fun opcoes() {
+        EcraDefinicoes(
+            this, comando.ligados > 0, ::equipas, ::comando,
+            abrir = { familia -> opcoesDe(familia) },
+            aoFechar = { if (opcoesAbertas == null) ecraInteiro() },
+        ).mostrar()
+    }
+
+    private fun opcoesDe(familia: Familia) {
         val textoDoZoom = plano?.let {
             "Zoom: ${textoDeZoom(it.min)} a ${textoDeZoom(it.max)} (com dois dedos)"
         }
         opcoesAbertas = EcraOpcoes(
-            this, jogo, definicoes, gravador.aGravar, textoDoZoom, ::mostrarCamaras,
+            this, familia, jogo, definicoes, gravador.aGravar, textoDoZoom, ::mostrarCamaras,
             pedirLogoPatrocinio = { runCatching { escolherLogoPatrocinio.launch("image/*") } },
             aoGuardar = { mudouCamara ->
                 mudou()
@@ -1027,6 +1036,7 @@ class MainActivity : ComponentActivity(), Acoes {
                 opcoesAbertas = null
                 ecraInteiro()
             },
+            aoVoltar = { window.decorView.post { opcoes() } },
         ).also { it.mostrar() }
     }
 
@@ -1074,7 +1084,7 @@ class MainActivity : ComponentActivity(), Acoes {
         val quantos = destaquesGuardados + marcas.size
         e.botaoDestaques.text = "🎞 $quantos"
         e.botaoDestaques.visibility = if (definicoes.destaques || quantos > 0) View.VISIBLE else View.GONE
-        e.botaoComando.pintar(if (comando.ligados > 0) VERDE else ESCURO)
+        e.botaoOpcoes.pintar(if (comando.ligados > 0) VERDE else ESCURO)
 
         for ((botao, equipa) in listOf(e.golosCasa to jogo.casa, e.golosFora to jogo.fora)) {
             botao.text = "${e.textoDePontuar()}\n${equipa.nome}"

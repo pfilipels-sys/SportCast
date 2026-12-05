@@ -52,10 +52,18 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
 
     val botaoGravar = contexto.botaoRedondo("REC", "gravar", VERMELHO) { acoes.gravar() }.apply { textSize = 13f }
     val botaoSom = contexto.botao("🎤", "som") { acoes.som() }
-    val botaoComando = contexto.botao("📱", "comando") { acoes.comando() }
-    private val botaoEquipas = contexto.botao("👥", "equipas") { acoes.equipas() }
-    private val botaoOpcoes = contexto.botao("⚙", "opcoes") { acoes.opcoes() }
-    val textoZoom = contexto.botao("", "zoom") { acoes.zoom() }.apply { setTextColor(AMARELO) }
+    /** ⚙ no canto; fica verde enquanto há um comando remoto ligado. */
+    val botaoOpcoes = contexto.botao("⚙", "opcoes") { acoes.opcoes() }
+    /** Marca de água com o zoom: só existe no ecrã, o marcador gravado não a desenha. */
+    val textoZoom = TextView(contexto).apply {
+        tag = "zoom"
+        setTextColor(0x66FFFFFF)
+        textSize = 40f
+        gravity = Gravity.CENTER
+        setShadowLayer(8f, 0f, 0f, 0x88000000.toInt())
+        isClickable = false
+        isFocusable = false
+    }
     val botaoParte = contexto.botao("", "parte") { acoes.parte() }
     val botaoDestaque = contexto.botao("⭐ DESTAQUE", "destaque", AMARELO) { acoes.destaque() }
     val botaoDestaques = contexto.botao("", "destaques") { acoes.verDestaques() }
@@ -107,10 +115,11 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
         // Em cima, à direita: duas filas, para não tapar o marcador
         val topo = contexto.coluna(
             Gravity.END,
-            contexto.linha(botaoDesporto, botaoComando, botaoEquipas, botaoOpcoes, botaoSom),
-            contexto.linha(textoZoom, botaoParte, botaoDestaques, botaoDestaque),
+            contexto.linha(botaoDesporto, botaoSom, botaoOpcoes),
+            contexto.linha(botaoParte, botaoDestaques, botaoDestaque),
         )
         comandos.addView(topo, no(Gravity.TOP or Gravity.END))
+        comandos.addView(textoZoom, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
 
         val blocoCasa = equipa(Lado.CASA)
         val blocoFora = equipa(Lado.FORA)
@@ -140,7 +149,7 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
                 },
             )
         }
-        escondiveis.addAll(listOf(topo, blocoCasa, blocoFora, botaoGravar, botaoTempo, reiniciar, botaoServico))
+        escondiveis.addAll(listOf(topo, textoZoom, blocoCasa, blocoFora, botaoGravar, botaoTempo, reiniciar, botaoServico))
         raiz.addView(
             aviso,
             FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER).apply {

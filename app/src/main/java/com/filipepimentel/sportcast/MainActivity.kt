@@ -203,8 +203,21 @@ class MainActivity : ComponentActivity(), Acoes {
         }
     }
 
+    /** Sem sessão aberta (ou depois de muito tempo fora) a aplicação volta ao ecrã de entrada. */
+    private var recusada = false
+
+    private fun irParaEntrada() {
+        recusada = true
+        startActivity(Intent(this, LoginActivity::class.java))
+        finish()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!Conta.sessaoAberta) {
+            irParaEntrada()
+            return
+        }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (Build.VERSION.SDK_INT >= 28) {
             window.attributes = window.attributes.apply {
@@ -250,16 +263,28 @@ class MainActivity : ComponentActivity(), Acoes {
 
     override fun onStart() {
         super.onStart()
+        if (recusada) return
+        if (Conta.ausenteDemais()) {
+            Conta.bloquear()
+            irParaEntrada()
+            return
+        }
         relogio.post(tique)
     }
 
     override fun onResume() {
         super.onResume()
+        if (recusada) return
         // A permissão pode ter sido dada nas definições do telemóvel
         if (camara == null && !comando.emModoComando && temPermissao(Manifest.permission.CAMERA)) ligarCamara()
     }
 
     override fun onStop() {
+        if (recusada) {
+            super.onStop()
+            return
+        }
+        Conta.saiu()
         // Ao sair da aplicação a câmara fecha: termina o vídeo já com o nome certo
         if (gravador.aGravar) gravador.parar(jogo.nomeFicheiro())
         relogio.removeCallbacks(tique)
@@ -268,6 +293,10 @@ class MainActivity : ComponentActivity(), Acoes {
     }
 
     override fun onDestroy() {
+        if (recusada) {
+            super.onDestroy()
+            return
+        }
         getSystemService(DisplayManager::class.java).unregisterDisplayListener(rodar)
         relogio.removeCallbacks(ligacao)
         relogio.removeCallbacks(confirmarLente)
@@ -280,6 +309,7 @@ class MainActivity : ComponentActivity(), Acoes {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        if (recusada) return
         val deitado = newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE
         if (deitado != ecra.deitado) {
             construirEcra(deitado)

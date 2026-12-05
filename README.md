@@ -21,6 +21,9 @@ seguem o desporto escolhido.
 ## Criar o APK
 Cada envio para o ramo `main` compila, testa e publica o APK `SportCast.apk` em **Releases** (Actions → Criar APK SportCast).
 
+## Acesso
+No primeiro arranque cria-se um utilizador e uma palavra-passe (guardados só no telemóvel, como resumo PBKDF2). Volta a pedir-se ao abrir a app, depois de 5 minutos fora dela, ou em Opções → Bloquear agora. 5 erros seguidos bloqueiam 30 s, e a espera duplica. «Esqueci-me» apaga a conta e os dados da app.
+
 ## Pastas
 - Vídeos e destaques: `Filmes/SportCast`
 - Logótipo: `app/src/main/res/drawable-nodpi/logo_sportcast.jpg` (+ `emblema.png`, `icone_redondo.png` e os ícones em `mipmap-*`)

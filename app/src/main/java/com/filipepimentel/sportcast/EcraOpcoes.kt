@@ -174,6 +174,22 @@ class EcraOpcoes(
         conteudo.addView(textoTransparencia)
         conteudo.addView(transparencia)
 
+        caixa()
+        conteudo.addView(contexto.titulo("Acesso"))
+        conteudo.addView(
+            contexto.linha(
+                contexto.botao("🔒 Bloquear agora", "bloquear") {
+                    if (!aGravar) {
+                        Conta.bloquear()
+                        atividade.startActivity(android.content.Intent(atividade, LoginActivity::class.java))
+                        atividade.finish()
+                    }
+                }.apply { isEnabled = !aGravar },
+                contexto.botao("Mudar palavra-passe", "mudar-passe") { atividade.alterarPasse() },
+            ),
+            contexto.margens(),
+        )
+
         zoom?.let { texto ->
             caixa()
             conteudo.addView(TextView(contexto).apply {

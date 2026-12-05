@@ -14,7 +14,7 @@ adb shell input keyevent KEYCODE_WAKEUP
 # O telemóvel simulado acaba de arrancar: abre a aplicação uma vez e deixa-o assentar,
 # senão pode reiniciar janelas a meio do primeiro teste
 sleep 40
-adb shell am start -W -n "$pacote/com.filipepimentel.sportcast.MainActivity"
+adb shell am start -W -n "$pacote/com.filipepimentel.sportcast.LoginActivity"
 sleep 40
 adb shell am force-stop "$pacote"
 adb logcat -G 16M

@@ -66,6 +66,8 @@ class GravacaoTest {
 
     @Before
     fun limpar() {
+        // A aplicação só abre depois do login; estes testes não estão a experimentar o login
+        Conta.sessaoAberta = true
         // O telemóvel simulado está ao alto: os testes começam ao baixo
         preferencias.edit().clear().putString("proporcao", "HORIZONTAL").commit()
         File(contexto.filesDir, "equipas.json").delete()

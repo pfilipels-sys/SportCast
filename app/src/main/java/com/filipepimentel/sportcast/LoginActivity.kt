@@ -149,7 +149,7 @@ class LoginActivity : Activity() {
         val raiz = ScrollView(this).apply {
             setBackgroundColor(0xFF050510.toInt())
             isFillViewport = true
-            addView(coluna, ScrollView.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            addView(coluna, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         }
         // O ecrã vai de ponta a ponta: deixa espaço para a barra do sistema e para o teclado
         ViewCompat.setOnApplyWindowInsetsListener(raiz) { v, insets ->

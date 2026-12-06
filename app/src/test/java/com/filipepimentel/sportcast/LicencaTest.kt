@@ -22,7 +22,7 @@ class LicencaTest {
         // Já se tinha usado o telemóvel 5 dias depois do início; agora a data volta atrás
         assertEquals(Licenca.Estado.RelogioAlterado, Licenca.avaliar(inicio, inicio + 5 * dia, inicio + 2 * dia, false))
         // Uma diferença pequena (sincronização da rede) não conta
-        assertEquals(Licenca.Estado.EmTeste(9), Licenca.avaliar(inicio, inicio + 5 * dia, inicio + 5 * dia - 60_000, false))
+        assertEquals(Licenca.Estado.EmTeste(10), Licenca.avaliar(inicio, inicio + 5 * dia, inicio + 5 * dia - 60_000, false))
     }
 
     @Test

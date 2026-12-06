@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "SportCast"
 include(":app")
+include(":gerador")

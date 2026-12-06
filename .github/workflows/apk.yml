@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "app/**"
+      - "gerador/**"
+      - "comum/**"
       - "ci/**"
       - "native/**"
       - "*.kts"
@@ -36,7 +38,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p resultados
-          gradle testDebugUnitTest assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace 2>&1 | tee resultados/compilacao.txt
+          gradle testDebugUnitTest assembleDebug :gerador:assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace 2>&1 | tee resultados/compilacao.txt
       - name: Ligar a virtualização
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -59,6 +61,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash ci/publicar-resultados.sh resultados
+      - name: Guardar o gerador de códigos
+        uses: actions/upload-artifact@v4
+        with:
+          name: SportCast-Codigos
+          path: gerador/build/outputs/apk/debug/gerador-debug.apk
       - name: Publicar o APK
         env:
           GH_TOKEN: ${{ github.token }}

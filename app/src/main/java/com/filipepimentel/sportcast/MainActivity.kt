@@ -274,6 +274,12 @@ class MainActivity : ComponentActivity(), Acoes {
     override fun onStart() {
         super.onStart()
         if (recusada) return
+        if (!Licenca.permitido(this)) {
+            recusada = true
+            startActivity(Intent(this, LicencaActivity::class.java))
+            finish()
+            return
+        }
         if (Conta.ausenteDemais()) {
             Conta.bloquear()
             irParaEntrada()

@@ -37,6 +37,12 @@ class LoginActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Teste de 14 dias terminado: só se entra com o código de ativação
+        if (!Licenca.permitido(this)) {
+            startActivity(Intent(this, LicencaActivity::class.java))
+            finish()
+            return
+        }
         // Sem capturas de ecrã nem miniaturas com a palavra-passe à vista
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)

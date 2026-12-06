@@ -178,6 +178,35 @@ class EcraOpcoes(
         caixa(Familia.APLICACAO)
         val avisarVersoes = escolha("Avisar quando houver uma versão nova para descarregar", "avisar-versoes", definicoes.avisarVersoes)
 
+        val estadoLicenca = Licenca.estado(atividade)
+        if (estadoLicenca !is Licenca.Estado.Desligada) {
+            caixa(Familia.APLICACAO)
+            conteudo.addView(contexto.titulo("Licença"))
+            conteudo.addView(TextView(contexto).apply {
+                tag = "licenca-estado"
+                text = when (estadoLicenca) {
+                    is Licenca.Estado.Ativada -> "Versão completa, ativada neste telemóvel."
+                    is Licenca.Estado.EmTeste -> "Período de teste: faltam ${estadoLicenca.dias} dia(s)."
+                    else -> "Período de teste terminado."
+                }
+                setTextColor(0xFFF4F6FB.toInt())
+            })
+            if (estadoLicenca !is Licenca.Estado.Ativada) {
+                conteudo.addView(contexto.botao("Introduzir código de ativação", "licenca-abrir") {
+                    var dialogo: AlertDialog? = null
+                    dialogo = AlertDialog.Builder(contexto)
+                        .setCustomTitle(contexto.cabecalho(R.drawable.menu_acesso, "Ativar a SportCast"))
+                        .setView(ScrollView(contexto).apply {
+                            addView(atividade.painelLicenca { dialogo?.dismiss() }.apply {
+                                setPadding(contexto.dp(18), contexto.dp(4), contexto.dp(18), contexto.dp(8))
+                            })
+                        })
+                        .setNegativeButton("Fechar", null)
+                        .mostrarFolha()
+                }, contexto.margens())
+            }
+        }
+
         caixa(Familia.APLICACAO)
         conteudo.addView(contexto.titulo("Sobre a SportCast"))
         val versao = runCatching { atividade.packageManager.getPackageInfo(atividade.packageName, 0).versionName }.getOrNull()

@@ -29,6 +29,10 @@ android {
         }
     }
 
+    sourceSets {
+        getByName("main") { java.srcDir("../comum/src") }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

@@ -72,3 +72,7 @@ jobs:
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk SportCast.apk
           gh release create "sportcast-${{ github.run_number }}" SportCast.apk --latest=false --title "SportCast ${{ github.run_number }}" --notes "SportCast: tênis, futebol, andebol, voleibol, hóquei em patins e basquetebol. Instala-se ao lado da AndebolCast."
+          # O gerador de códigos (sem chaves lá dentro) tem uma página fixa, sempre com a última versão
+          cp gerador/build/outputs/apk/debug/gerador-debug.apk SportCast-Codigos.apk
+          gh release view gerador >/dev/null 2>&1 || gh release create gerador --latest=false --prerelease --title "SportCast Códigos (gerador de códigos de ativação)" --notes "Gerador de códigos de ativação da SportCast. Instale no seu telemóvel; a chave privada é criada lá e nunca sai dele."
+          gh release upload gerador SportCast-Codigos.apk --clobber

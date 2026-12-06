@@ -42,7 +42,7 @@ class EcraDestaques(
         }
         val lista = destaques.listar()
         if (lista.isEmpty() && porCriar == 0) {
-            conteudo.addView(TextView(contexto).apply { text = "Ainda não há destaques." })
+            conteudo.addView(TextView(contexto).apply { text = "⭐\nAinda não há destaques.\nCarregue em DESTAQUE durante o jogo."; gravity = Gravity.CENTER; setTextColor(TEXTO_SUAVE); setPadding(0, contexto.dp(16), 0, contexto.dp(16)) })
         }
         lista.forEachIndexed { i, d ->
             val nome = TextView(contexto).apply {

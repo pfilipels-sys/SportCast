@@ -120,7 +120,7 @@ class EcraOpcoes(
         }
         conteudo.addView(posicao)
 
-        fun grupo(titulo: String, marca: String, valores: List<Pair<String, String>>, atual: String, nova: Boolean = false): () -> String {
+        fun grupo(titulo: String, marca: String, valores: List<Pair<String, String>>, atual: String, nova: Boolean = false, ativo: Boolean = !aGravar): () -> String {
             if (nova) caixa(Familia.VIDEO)
             conteudo.addView(contexto.titulo(titulo))
             val grupo = RadioGroup(contexto)
@@ -129,7 +129,7 @@ class EcraOpcoes(
                     id = View.generateViewId()
                     text = texto
                     tag = "$marca-$valor"
-                    isEnabled = !aGravar
+                    isEnabled = ativo
                     grupo.addView(this)
                     if (valor == atual) grupo.check(id)
                 }
@@ -137,6 +137,11 @@ class EcraOpcoes(
             conteudo.addView(grupo)
             return { valores.getOrNull(botoes.indexOfFirst { it.isChecked })?.first ?: atual }
         }
+        val tema = grupo(
+            "Estilo do marcador no vídeo", "tema",
+            TemaMarcador.NOMES.mapIndexed { i, nome -> i.toString() to nome }, definicoes.tema.toString(),
+            ativo = true,
+        )
         val proporcao = grupo(
             "Proporção da gravação", "proporcao",
             Proporcao.entries.map { it.name to it.titulo }, definicoes.proporcao.name, nova = true,
@@ -172,6 +177,19 @@ class EcraOpcoes(
         val destaques = escolha("Botão Destaque (10 s antes e 10 s depois)", "destaques-ligados", definicoes.destaques)
         caixa(Familia.APLICACAO)
         val avisarVersoes = escolha("Avisar quando houver uma versão nova para descarregar", "avisar-versoes", definicoes.avisarVersoes)
+
+        caixa(Familia.APLICACAO)
+        conteudo.addView(contexto.titulo("Sobre a SportCast"))
+        val versao = runCatching { atividade.packageManager.getPackageInfo(atividade.packageName, 0).versionName }.getOrNull()
+        conteudo.addView(TextView(contexto).apply {
+            tag = "sobre"
+            text = "SportCast ${versao.orEmpty()}\nPlacar e gravação de jogos para vários desportos.\n\n" +
+                "Privacidade: as equipas, os jogos e os vídeos ficam guardados neste telemóvel. A internet só é usada " +
+                "para o comando remoto, a pesquisa de logótipos e a verificação de versões novas."
+            setTextColor(0xFFF4F6FB.toInt())
+            textSize = 13f
+        })
+        conteudo.addView(contexto.botao("Ver o tutorial", "ver-tutorial") { Tutorial(atividade) {}.mostrar() }, contexto.margens())
 
         caixa(Familia.APLICACAO)
         val textoTransparencia = TextView(contexto).apply { setPadding(0, contexto.dp(12), 0, 0) }
@@ -277,6 +295,7 @@ class EcraOpcoes(
                 }
                 jogo.posicao = Posicao.entries[posicao.selectedItemPosition]
                 jogo.mostrarEmblema = emblema.isChecked
+                definicoes.tema = tema().toIntOrNull() ?: 0
                 definicoes.destaques = destaques.isChecked
                 definicoes.avisarVersoes = avisarVersoes.isChecked
                 definicoes.transparenciaBotoes = transparencia.progress

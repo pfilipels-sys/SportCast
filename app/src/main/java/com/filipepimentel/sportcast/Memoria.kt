@@ -16,6 +16,7 @@ data class Definicoes(
     var transparenciaBotoes: Int = TRANSPARENCIA_DOS_BOTOES,
     var patrocinioTexto: String = "",
     var patrocinioLogo: String = "",
+    var tema: Int = 0,
 )
 
 /** Guarda o jogo e as opções no telemóvel. */
@@ -48,6 +49,7 @@ class Memoria(contexto: Context) {
         e.putString("proporcao", definicoes.proporcao.name)
         e.putBoolean("destaques", definicoes.destaques)
         e.putBoolean("avisar-versoes", definicoes.avisarVersoes)
+        e.putInt("tema-marcador", definicoes.tema)
         e.putInt("transparencia-botoes", definicoes.transparenciaBotoes)
         e.putString("patrocinio-texto", definicoes.patrocinioTexto)
         e.putString("patrocinio-logo", definicoes.patrocinioLogo)
@@ -85,6 +87,7 @@ class Memoria(contexto: Context) {
                 ?: Proporcao.AUTOMATICA,
             destaques = dados.getBoolean("destaques", true),
             avisarVersoes = dados.getBoolean("avisar-versoes", true),
+            tema = dados.getInt("tema-marcador", 0),
             transparenciaBotoes = dados.getInt("transparencia-botoes", TRANSPARENCIA_DOS_BOTOES).coerceIn(0, 100),
             patrocinioTexto = dados.getString("patrocinio-texto", "").orEmpty(),
             patrocinioLogo = dados.getString("patrocinio-logo", "").orEmpty(),

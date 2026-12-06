@@ -14,6 +14,30 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Desenha o marcador numa imagem com [largura] x [altura] pontos, já na posição direita. */
+/** Cores do marcador gravado: Clássico, TV e Minimalista. */
+class TemaMarcador(
+    val caixa: Int, val principal: Int, val secundaria: Int, val centro: Int, val parte: Int, val relogio: Int,
+) {
+    companion object {
+        val NOMES = listOf("Clássico", "TV", "Minimalista")
+        private val TEMAS = listOf(
+            TemaMarcador(
+                Color.argb(235, 15, 23, 42), Color.rgb(30, 41, 59), Color.rgb(51, 65, 85),
+                Color.rgb(2, 6, 23), Color.rgb(250, 204, 21), Color.rgb(248, 250, 252),
+            ),
+            TemaMarcador(
+                Color.argb(240, 10, 14, 28), Color.rgb(20, 28, 56), Color.rgb(40, 52, 92),
+                Color.rgb(255, 122, 26), Color.rgb(26, 13, 0), Color.rgb(26, 13, 0),
+            ),
+            TemaMarcador(
+                Color.argb(120, 0, 0, 0), Color.argb(110, 0, 0, 0), Color.argb(60, 0, 0, 0),
+                Color.argb(150, 0, 0, 0), Color.rgb(226, 232, 240), Color.WHITE,
+            ),
+        )
+        fun de(indice: Int) = TEMAS[indice.coerceIn(0, TEMAS.lastIndex)]
+    }
+}
+
 class Marcador(private val emblema: Bitmap? = null) {
     private val caixa = Paint(Paint.ANTI_ALIAS_FLAG)
     private val texto = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
@@ -80,7 +104,8 @@ class Marcador(private val emblema: Bitmap? = null) {
         val inicioEmblema = x
         val inicio = x + espacoEmblema
 
-        caixa.color = Color.argb(235, 15, 23, 42)
+        val tema = TemaMarcador.de(q.tema)
+        caixa.color = tema.caixa
         caixa.setShadowLayer(12 * s, 0f, 4 * s, Color.argb(115, 0, 0, 0))
         if (clube != null) canvas.drawCircle(inicioEmblema + raio, y + raio, raio, caixa)
         arredondado(canvas, inicio, y, placar, alturaCaixa, raio)
@@ -135,23 +160,23 @@ class Marcador(private val emblema: Bitmap? = null) {
         val tamanhoNumero = if (colunasCasa.size > 1) px(18) else px(21)
         colunasCasa.forEachIndexed { i, valor ->
             // A coluna que fica junto ao centro é a mais escura; as outras (sets, jogos) são mais claras
-            bloco(golos, if (i == colunasCasa.lastIndex) Color.rgb(30, 41, 59) else Color.rgb(51, 65, 85))
+            bloco(golos, if (i == colunasCasa.lastIndex) tema.principal else tema.secundaria)
             escrever(valor, golos, meio, tamanhoNumero, forte, Color.WHITE)
             x += golos
         }
         val inicioCentro = x
-        bloco(tempo, Color.rgb(2, 6, 23))
-        escrever(q.parte, tempo, y + alturaCaixa * 0.27f, px(9), negrito, Color.rgb(250, 204, 21))
+        bloco(tempo, tema.centro)
+        escrever(q.parte, tempo, y + alturaCaixa * 0.27f, px(9), negrito, tema.parte)
         if (q.mostrarRelogio) {
-            escrever(q.tempo, tempo, y + alturaCaixa * 0.68f, px(16), relogio, Color.rgb(248, 250, 252))
+            escrever(q.tempo, tempo, y + alturaCaixa * 0.68f, px(16), relogio, tema.relogio)
         } else {
             // Sem cronómetro: por baixo da parte vê-se o resultado dos sets já jogados
-            escrever(q.historico, tempo, y + alturaCaixa * 0.68f, px(12), relogio, Color.rgb(248, 250, 252))
+            escrever(q.historico, tempo, y + alturaCaixa * 0.68f, px(12), relogio, tema.relogio)
         }
         x += tempo
         // Do lado de fora a ordem inverte-se, para a coluna principal ficar sempre junto ao centro
         colunasFora.asReversed().forEachIndexed { i, valor ->
-            bloco(golos, if (i == 0) Color.rgb(30, 41, 59) else Color.rgb(51, 65, 85))
+            bloco(golos, if (i == 0) tema.principal else tema.secundaria)
             escrever(valor, golos, meio, tamanhoNumero, forte, Color.WHITE)
             x += golos
         }

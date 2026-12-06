@@ -249,7 +249,17 @@ class MainActivity : ComponentActivity(), Acoes {
                 Proporcao.VERTICAL -> false
                 Proporcao.AUTOMATICA -> ecra.deitado
             }
-            raiz.addView(Abertura(this, deitado), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            raiz.addView(
+                Abertura(this, deitado).apply {
+                    // O tutorial aparece uma só vez, logo a seguir à abertura
+                    aoSair = {
+                        if (!Tutorial.jaVisto(this@MainActivity) && !isFinishing) {
+                            Tutorial(this@MainActivity) { ecraInteiro() }.mostrar()
+                        }
+                    }
+                },
+                FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT),
+            )
         }
         ecraInteiro()
         onBackPressedDispatcher.addCallback(this, voltar)
@@ -1044,7 +1054,7 @@ class MainActivity : ComponentActivity(), Acoes {
 
     /** Atualiza o marcador do vídeo, os botões e o comando remoto. */
     private fun atualizar() {
-        sobreposicao.quadro = jogo.quadro().copy(apresentacao = apresentacao, patrocinioTexto = definicoes.patrocinioTexto, patrocinioLogo = definicoes.patrocinioLogo)
+        sobreposicao.quadro = jogo.quadro().copy(apresentacao = apresentacao, patrocinioTexto = definicoes.patrocinioTexto, patrocinioLogo = definicoes.patrocinioLogo, tema = definicoes.tema)
         val e = ecra
         e.apresentar(apresentacao != null)
         e.botaoTempo.text = if (jogo.aContar) "⏸" else "▶"

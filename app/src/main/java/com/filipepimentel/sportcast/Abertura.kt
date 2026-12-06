@@ -145,6 +145,9 @@ class Abertura(contexto: Context, deitado: Boolean) : FrameLayout(contexto) {
         })
     }
 
+    /** Chamado quando a abertura acaba de sair do ecrã. */
+    var aoSair: (() -> Unit)? = null
+
     fun fechar() {
         if (fechada) return
         fechada = true
@@ -153,6 +156,7 @@ class Abertura(contexto: Context, deitado: Boolean) : FrameLayout(contexto) {
             leitor?.release()
             leitor = null
             (parent as? ViewGroup)?.removeView(this)
+            aoSair?.invoke()
         }
     }
 }

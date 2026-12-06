@@ -228,7 +228,7 @@ class EcraEquipas(
     private fun desenharLista() {
         linhas.removeAllViews()
         if (lista.equipas.isEmpty()) {
-            linhas.addView(TextView(contexto).apply { text = "Ainda não há equipas. Crie a primeira no formulário." })
+            linhas.addView(TextView(contexto).apply { text = "👥\nAinda não há equipas.\nCrie a primeira no formulário."; gravity = Gravity.CENTER; setTextColor(TEXTO_SUAVE); setPadding(0, contexto.dp(16), 0, contexto.dp(16)) })
             return
         }
         for (e in lista.equipas) {

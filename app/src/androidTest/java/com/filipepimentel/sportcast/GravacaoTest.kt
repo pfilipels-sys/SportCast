@@ -68,6 +68,8 @@ class GravacaoTest {
     fun limpar() {
         // A aplicação só abre depois do login; estes testes não estão a experimentar o login
         Conta.sessaoAberta = true
+        // O tutorial do primeiro arranque taparia o ecrã a quem não o está a experimentar
+        Tutorial.marcarVisto(contexto)
         // O telemóvel simulado está ao alto: os testes começam ao baixo
         preferencias.edit().clear().putString("proporcao", "HORIZONTAL").commit()
         File(contexto.filesDir, "equipas.json").delete()
@@ -759,5 +761,26 @@ class GravacaoTest {
         }
         Log.i("SportCastTeste", "Ligação do comando: $resultado")
         File(contexto.getExternalFilesDir("capturas"), "ligacao-comando.txt").writeText(resultado)
+    }
+
+    @Test
+    fun tutorialEEstilosDoMarcador() {
+        contexto.getSharedPreferences("app", Context.MODE_PRIVATE).edit().putBoolean("tutorial-visto", false).commit()
+        abrir()
+        esperar("o tutorial", 30_000) {
+            runCatching { noDialogo("tutorial").check(matches(isDisplayed())) }.isSuccess
+        }
+        captura("tutorial")
+        onView(withTagValue(equalTo<Any>("tutorial-seguinte"))).inRoot(isDialog()).perform(click())
+        onView(withTagValue(equalTo<Any>("tutorial-saltar"))).inRoot(isDialog()).perform(click())
+        esperar("fechar o tutorial") { Tutorial.jaVisto(contexto) }
+        definicao("MARCADOR")
+        noDialogo("tema-1").perform(scrollTo(), click())
+        botaoDoDialogo(android.R.id.button1)
+        esperar("guardar o estilo") { preferencias.getInt("tema-marcador", 0) == 1 }
+        definicao("APLICACAO")
+        noDialogo("sobre").perform(scrollTo()).check(matches(isDisplayed()))
+        captura("sobre")
+        cenario.close()
     }
 }

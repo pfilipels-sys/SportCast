@@ -44,6 +44,8 @@ data class Quadro(
     /** Rodapé do patrocinador: texto a rolar e logótipo ao lado (vazios = sem rodapé). */
     val patrocinioTexto: String = "",
     val patrocinioLogo: String = "",
+    /** Estilo do marcador no vídeo (ver [TemaMarcador]). */
+    val tema: Int = 0,
     /** Os números de cada equipa, da esquerda para a direita (sets, jogos, pontos…). */
     val colunasCasa: List<String> = listOf(golosCasa.toString()),
     val colunasFora: List<String> = listOf(golosFora.toString()),

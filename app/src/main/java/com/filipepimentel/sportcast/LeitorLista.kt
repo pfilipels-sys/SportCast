@@ -63,6 +63,8 @@ object LeitorLista {
 
     private class Grupo(val palavras: MutableList<String>, val x0: Double, var x1: Double, val cy: Double, val h: Double) {
         var numero: String? = null
+        /** Onde começa o número da camisola (a fotografia, se existir, fica à esquerda dele). */
+        var numX0: Double? = null
     }
 
     private fun mediana(lista: List<Double>): Double =
@@ -213,6 +215,7 @@ object LeitorLista {
             if (escolhido != null) {
                 escolhido.usada = true
                 g.numero = escolhido.numero
+                g.numX0 = escolhido.x0
             }
         }
         reclamar(true)
@@ -300,6 +303,29 @@ object LeitorLista {
         return lista.filter { it.nome.isNotEmpty() && vistos.add(it.nome.lowercase(PT)) }
     }
 
+    /**
+     * Listas com fotografias redondas à esquerda do número (como na app da federação): as linhas são muito mais
+     * altas do que o texto, e a fotografia ocupa quase a altura da linha. Numa lista só de texto as linhas ficam
+     * juntas, por isso não se recorta nada.
+     */
+    private fun <T> comCaixasDe(
+        candidatos: List<T>, coluna: (T) -> Int, y: (T) -> Double, inicio: (T) -> Double, h: (T) -> Double,
+    ): Map<T, Caixa> {
+        val resultado = mutableMapOf<T, Caixa>()
+        if (abs(inclinacao) >= 0.05) return resultado
+        for ((_, da) in candidatos.groupBy(coluna)) {
+            if (da.size < 3) continue
+            val ordenadas = da.sortedBy(y)
+            val passo = mediana(ordenadas.zipWithNext { a, b -> y(b) - y(a) })
+            val altura = mediana(da.map(h))
+            if (passo < 2.6 * altura) continue
+            val referencia = mediana(da.map(inicio))
+            val lado = 0.82 * passo
+            for (c in da) resultado[c] = Caixa(referencia - 0.7 * lado, y(c), lado)
+        }
+        return resultado
+    }
+
     fun ler(lidas: List<PalavraLida>): ListaLida {
         val validas = lidas.filter { it.pontos.size >= 8 && it.texto.isNotBlank() }
         val palavras = endireitar(validas).flatMap(::separar).toMutableList()
@@ -333,6 +359,7 @@ object LeitorLista {
                 }
             }
             melhor?.numero = n.numero
+            melhor?.numX0 = n.x0
         }
 
         val comNumero = grupos.filter { it.numero != null }
@@ -366,14 +393,22 @@ object LeitorLista {
             }
         }
 
-        class Candidato(val numero: String, val nome: String, val coluna: Int, val y: Double)
+        class Candidato(val numero: String, val nome: String, val coluna: Int, val y: Double, val inicio: Double, val h: Double)
 
         val vistos = mutableSetOf<String>()
         val jogadores = encontrados
-            .map { Candidato(it.numero.orEmpty(), formatarNome(it.palavras), if (divisao != null && centro(it) > divisao) 1 else 0, it.cy) }
+            .map {
+                Candidato(
+                    it.numero.orEmpty(), formatarNome(it.palavras), if (divisao != null && centro(it) > divisao) 1 else 0,
+                    it.cy, it.numX0 ?: it.x0, it.h,
+                )
+            }
             .sortedWith(compareBy<Candidato> { it.coluna }.thenBy { it.y })
             .filter { it.nome.isNotEmpty() && vistos.add("${it.coluna}|${it.numero}|${it.nome.lowercase(PT)}") }
-            .map { JogadorLido(it.numero, it.nome, it.coluna) }
-        return ListaLida(jogadores, if (divisao == null) 1 else 2)
+        val caixas = comCaixasDe(jogadores, { it.coluna }, { it.y }, { it.inicio }, { it.h })
+        return ListaLida(
+            jogadores.map { JogadorLido(it.numero, it.nome, it.coluna, caixas[it]) },
+            if (divisao == null) 1 else 2,
+        )
     }
 }

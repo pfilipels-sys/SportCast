@@ -124,4 +124,26 @@ class LeitorListaTest {
         assertTrue(LeitorLista.ler(palavras(listOf(Triple(60, 40, "Pavilhão Municipal"), Triple(60, 100, "Entrada livre")))).jogadores.isEmpty())
         assertTrue(LeitorLista.ler(emptyList()).jogadores.isEmpty())
     }
+
+    @Test
+    fun listaComNumeroEFotografiaAEsquerda() {
+        // Como a app da federação: "68 - Maria Meneses", com a fotografia redonda à esquerda do número
+        val nomes = listOf("Maria Meneses", "Marta Goncalves", "Andreia Almeida", "Diana Gomes", "Francisca Sousa")
+        val numeros = listOf(68, 69, 70, 71, 75)
+        val linhas = nomes.indices.map { Triple(208, 968 + 138 * it, "${numeros[it]} - ${nomes[it]}") }
+        val r = LeitorLista.ler(palavras(linhas, h = 36))
+        assertEquals(listOf("68 Maria Meneses", "69 Marta Goncalves", "70 Andreia Almeida", "71 Diana Gomes", "75 Francisca Sousa"), lista(r))
+        r.jogadores.forEach {
+            val c = it.caixa
+            assertTrue("sem caixa: ${it.nome}", c != null)
+            // A fotografia fica à esquerda do número e ocupa quase a altura da linha
+            assertTrue("caixa fora do sítio: $c", c!!.cx + c.lado / 2 < 208 && c.lado > 100 && c.lado < 138)
+        }
+    }
+
+    @Test
+    fun listaSoDeTextoNaoRecortaFotografias() {
+        val linhas = (0 until 6).map { Triple(60, 200 + 55 * it, "${it + 1} - Jogador Numero") }
+        assertTrue(LeitorLista.ler(palavras(linhas, h = 36)).jogadores.all { it.caixa == null })
+    }
 }

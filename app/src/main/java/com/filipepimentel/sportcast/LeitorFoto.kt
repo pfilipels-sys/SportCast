@@ -67,7 +67,22 @@ object LeitorFoto {
             (c.cx + metade).toInt().coerceAtMost(origem.width), (c.cy + metade).toInt().coerceAtMost(origem.height),
         )
         if (zona.width() < 12 || zona.height() < 12) return ""
+        // Uma zona lisa (margem em branco) não é uma fotografia
+        if (c.cx - metade < -0.15 * c.lado || variacao(origem, zona) < 14.0) return ""
         return redonda(origem, zona)
+    }
+
+    /** Desvio-padrão da luminosidade numa grelha de pontos da zona: perto de 0 numa zona lisa. */
+    private fun variacao(origem: Bitmap, zona: Rect): Double {
+        val valores = ArrayList<Double>()
+        for (i in 0 until 12) for (j in 0 until 12) {
+            val p = origem.getPixel(
+                zona.left + (zona.width() - 1) * i / 11, zona.top + (zona.height() - 1) * j / 11,
+            )
+            valores += 0.299 * Color.red(p) + 0.587 * Color.green(p) + 0.114 * Color.blue(p)
+        }
+        val media = valores.average()
+        return Math.sqrt(valores.sumOf { (it - media) * (it - media) } / valores.size)
     }
 
     /** Foto escolhida na galeria: recorta o quadrado central. Devolve null se a imagem não abrir. */

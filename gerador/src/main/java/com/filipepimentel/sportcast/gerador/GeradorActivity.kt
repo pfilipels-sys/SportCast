@@ -131,27 +131,69 @@ class GeradorActivity : Activity() {
         val id = campo("Identificador do telemóvel (ex.: 7K2M-9QX4)").apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         }
+        var escolhido = CodigoLicenca.PLANOS.first()
+        val blocos = LinearLayout(this)
+        fun desenharPlanos() {
+            blocos.removeAllViews()
+            for (plano in CodigoLicenca.PLANOS) {
+                val ativo = plano.meses == escolhido.meses
+                blocos.addView(
+                    TextView(this).apply {
+                        tag = "plano-${plano.meses}"
+                        text = "${plano.nome}\n${plano.preco}"
+                        gravity = Gravity.CENTER
+                        typeface = Typeface.DEFAULT_BOLD
+                        textSize = 14f
+                        setTextColor(if (ativo) ACENTO else SUAVE)
+                        setPadding(dp(4), dp(12), dp(4), dp(12))
+                        background = GradientDrawable().apply {
+                            setColor(if (ativo) 0x26FF7A1A else SUPERFICIE2)
+                            cornerRadius = dp(14).toFloat()
+                            setStroke(dp(1), if (ativo) ACENTO else 0x00000000)
+                        }
+                        setOnClickListener { escolhido = plano; desenharPlanos() }
+                    },
+                    LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { setMargins(dp(3), dp(8), dp(3), 0) },
+                )
+            }
+        }
+        desenharPlanos()
         val resultado = texto("", 12f, Color.WHITE).apply { setTextIsSelectable(true); setPadding(0, dp(10), 0, 0) }
+        val validade = texto("", 14f, Color.WHITE, true).apply { setPadding(0, dp(10), 0, 0) }
         val aviso = texto("", 13f, 0xFFFCA5A5.toInt())
         val acoes = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = android.view.View.GONE }
         var ultimo = ""
         acoes.addView(botao("Copiar código") { copiar("Código", ultimo) })
         acoes.addView(botao("Enviar (WhatsApp, e-mail…)") { partilhar(ultimo) })
+        acoes.addView(botao("Ativar na SportCast neste telemóvel") {
+            try {
+                startActivity(Intent("com.filipepimentel.sportcast.ATIVAR").setPackage("com.filipepimentel.sportcast").putExtra("codigo", ultimo))
+            } catch (e: Exception) {
+                Toast.makeText(this, "A SportCast não está instalada neste telemóvel.", Toast.LENGTH_LONG).show()
+            }
+        })
         caixa(
             "1 · Gerar código", id,
+            texto("Duração da licença", 12f, SUAVE).apply { setPadding(0, dp(10), 0, 0) },
+            blocos,
             botao("GERAR CÓDIGO", true) {
                 if (!CodigoLicenca.idValido(id.text.toString())) {
                     aviso.text = "O identificador tem 8 letras ou números, como 7K2M-9QX4."
                     acoes.visibility = android.view.View.GONE
                     resultado.text = ""
+                    validade.text = ""
                 } else {
                     aviso.text = ""
-                    ultimo = CodigoLicenca.assinar(privada, id.text.toString())
+                    val hoje = java.time.LocalDate.now()
+                    val plano = CodigoLicenca.Plano(escolhido.meses, hoje)
+                    ultimo = CodigoLicenca.assinar(privada, id.text.toString(), escolhido.meses, hoje)
+                    validade.text = "${escolhido.nome} · ${escolhido.preco} · válida até " +
+                        plano.ultimoDia.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
                     resultado.text = ultimo
                     acoes.visibility = android.view.View.VISIBLE
                 }
             },
-            aviso, resultado, acoes,
+            aviso, validade, resultado, acoes,
         )
 
         // 2 · Chave pública

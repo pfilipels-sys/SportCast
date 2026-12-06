@@ -205,6 +205,7 @@ class MainActivity : ComponentActivity(), Acoes {
 
     /** Sem sessão aberta (ou depois de muito tempo fora) a aplicação volta ao ecrã de entrada. */
     private var recusada = false
+    private var avisouLicenca = false
 
     private fun irParaEntrada() {
         recusada = true
@@ -279,6 +280,16 @@ class MainActivity : ComponentActivity(), Acoes {
             startActivity(Intent(this, LicencaActivity::class.java))
             finish()
             return
+        }
+        if (!avisouLicenca) {
+            avisouLicenca = true
+            val estado = Licenca.estado(this)
+            val dias = (estado as? Licenca.Estado.Ativada)?.dias ?: (estado as? Licenca.Estado.EmTeste)?.dias
+            if (dias != null && dias <= 7) {
+                android.widget.Toast.makeText(
+                    this, "A licença termina em $dias dia(s). Peça um código de renovação.", android.widget.Toast.LENGTH_LONG,
+                ).show()
+            }
         }
         if (Conta.ausenteDemais()) {
             Conta.bloquear()

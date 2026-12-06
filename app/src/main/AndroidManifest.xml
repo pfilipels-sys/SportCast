@@ -41,9 +41,15 @@
 
         <activity
             android:name=".LicencaActivity"
-            android:exported="false"
+            android:exported="true"
             android:theme="@android:style/Theme.Material.NoActionBar"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustResize">
+            <!-- A app de códigos, no mesmo telemóvel, envia aqui o código (que só serve se a assinatura for válida) -->
+            <intent-filter>
+                <action android:name="com.filipepimentel.sportcast.ATIVAR" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name=".MainActivity"

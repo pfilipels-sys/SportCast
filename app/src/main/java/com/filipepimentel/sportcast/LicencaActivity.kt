@@ -85,14 +85,21 @@ class LicencaActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         val contexto = temaDeJanela()
-        val relogio = Licenca.estado(this) is Licenca.Estado.RelogioAlterado
+        // Vindo da app de códigos neste mesmo telemóvel: ativa logo
+        intent.getStringExtra("codigo")?.let { Licenca.ativar(this, it) }
+        val estado = Licenca.estado(this)
+        val relogio = estado is Licenca.Estado.RelogioAlterado
         val coluna = LinearLayout(contexto).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(contexto.dp(22), contexto.dp(36), contexto.dp(22), contexto.dp(24))
         }
         coluna.addView(TextView(contexto).apply { text = "🔒"; textSize = 48f; gravity = Gravity.CENTER })
         coluna.addView(TextView(contexto).apply {
-            text = if (relogio) "Data do telemóvel alterada" else "Período de teste terminado"
+            text = when {
+                relogio -> "Data do telemóvel alterada"
+                estado is Licenca.Estado.Terminada -> "Licença terminada"
+                else -> "Período de teste terminado"
+            }
             tag = "licenca-titulo"
             textSize = 22f
             typeface = Typeface.DEFAULT_BOLD
@@ -101,14 +108,23 @@ class LicencaActivity : Activity() {
             setPadding(0, contexto.dp(10), 0, contexto.dp(6))
         })
         coluna.addView(TextView(contexto).apply {
-            text = if (relogio) {
-                "A data do telemóvel está anterior à última utilização. Corrija a data ou introduza o código de ativação."
-            } else {
-                "Os ${Licenca.DIAS} dias de teste acabaram. Para continuar, peça o código de ativação."
+            text = when {
+                relogio -> "A data do telemóvel está anterior à última utilização. Corrija a data ou introduza um código de ativação."
+                estado is Licenca.Estado.Terminada ->
+                    "A sua licença de ${estado.plano.nome} terminou a ${Licenca.data(estado.plano.ultimoDia)}. Para continuar, peça um código de renovação."
+                else -> "Os ${Licenca.DIAS} dias de teste acabaram. Para continuar, peça o código de ativação."
             }
             textSize = 14f
             setTextColor(TEXTO_SUAVE)
             gravity = Gravity.CENTER
+        })
+        coluna.addView(TextView(contexto).apply {
+            text = "Planos: " + Licenca.precos()
+            tag = "licenca-planos"
+            textSize = 13f
+            setTextColor(0xFFFF7A1A.toInt())
+            gravity = Gravity.CENTER
+            setPadding(0, contexto.dp(12), 0, 0)
         })
         val caixa = LinearLayout(contexto).apply {
             orientation = LinearLayout.VERTICAL

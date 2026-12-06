@@ -185,14 +185,23 @@ class EcraOpcoes(
             conteudo.addView(TextView(contexto).apply {
                 tag = "licenca-estado"
                 text = when (estadoLicenca) {
-                    is Licenca.Estado.Ativada -> "Versão completa, ativada neste telemóvel."
+                    is Licenca.Estado.Ativada ->
+                        "Licença de ${estadoLicenca.plano.nome}, ativa.\nVálida até ${Licenca.data(estadoLicenca.plano.ultimoDia)} · " +
+                            "faltam ${estadoLicenca.dias} dia(s)."
                     is Licenca.Estado.EmTeste -> "Período de teste: faltam ${estadoLicenca.dias} dia(s)."
+                    is Licenca.Estado.Terminada -> "A licença de ${estadoLicenca.plano.nome} terminou a ${Licenca.data(estadoLicenca.plano.ultimoDia)}."
                     else -> "Período de teste terminado."
                 }
                 setTextColor(0xFFF4F6FB.toInt())
             })
-            if (estadoLicenca !is Licenca.Estado.Ativada) {
-                conteudo.addView(contexto.botao("Introduzir código de ativação", "licenca-abrir") {
+            conteudo.addView(TextView(contexto).apply {
+                text = "Planos: " + Licenca.precos()
+                setTextColor(TEXTO_SUAVE)
+                textSize = 12f
+                setPadding(0, contexto.dp(6), 0, contexto.dp(4))
+            })
+            run {
+                conteudo.addView(contexto.botao(if (estadoLicenca is Licenca.Estado.Ativada) "Introduzir novo código" else "Introduzir código de ativação", "licenca-abrir") {
                     var dialogo: AlertDialog? = null
                     dialogo = AlertDialog.Builder(contexto)
                         .setCustomTitle(contexto.cabecalho(R.drawable.menu_acesso, "Ativar a SportCast"))

@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -68,7 +69,8 @@ class EcraEquipas(
     fun mostrar() {
         fun coluna() = LinearLayout(contexto).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(contexto.dp(10), contexto.dp(4), contexto.dp(10), contexto.dp(10))
+            setPadding(contexto.dp(14), contexto.dp(4), contexto.dp(14), contexto.dp(12))
+            pintar(0xFF111827.toInt(), 16)
         }
         val formulario = coluna().apply {
             addView(tituloFormulario)
@@ -97,42 +99,37 @@ class EcraEquipas(
             LinearLayout(contexto).apply {
                 for (parte in listOf(listagem, formulario)) {
                     addView(
-                        ScrollView(contexto).apply { addView(parte) },
+                        ScrollView(contexto).apply { setPadding(contexto.dp(4), contexto.dp(4), contexto.dp(4), contexto.dp(4)); clipToPadding = false; addView(parte) },
                         LinearLayout.LayoutParams(0, MATCH_PARENT, 1f),
                     )
                 }
             }
         } else {
             ScrollView(contexto).apply {
-                addView(coluna().apply {
+                addView(LinearLayout(contexto).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(contexto.dp(4), contexto.dp(4), contexto.dp(4), contexto.dp(4))
                     addView(listagem)
-                    addView(formulario)
+                    addView(formulario, contexto.margens(MATCH_PARENT))
                 })
             }
         }
-        val cabecalho = LinearLayout(contexto).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(contexto.dp(16), contexto.dp(8), contexto.dp(16), contexto.dp(4))
-            addView(TextView(contexto).apply {
-                text = "👥 Equipas"
-                textSize = 20f
-                setTextColor(Color.WHITE)
-            }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            addView(contexto.botao("✕", "equipas-fechar") { janela?.dismiss() })
+        // Mesmo aspeto das outras janelas: título, caixas de cantos arredondados e botão em baixo
+        val altura = (atividade.resources.displayMetrics.heightPixels * 0.62f).toInt()
+        val conteudo = FrameLayout(contexto).apply {
+            addView(corpo, FrameLayout.LayoutParams(MATCH_PARENT, if (deitado) altura else WRAP_CONTENT))
         }
-        janela = Dialog(atividade, android.R.style.Theme_Material_NoActionBar).apply {
-            setContentView(LinearLayout(contexto).apply {
-                orientation = LinearLayout.VERTICAL
-                fitsSystemWindows = true
-                setBackgroundColor(0xFF090D16.toInt())
-                addView(cabecalho)
-                addView(corpo, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
-            })
-            window?.setLayout(MATCH_PARENT, MATCH_PARENT)
-            window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-            setOnDismissListener { aoFechar() }
-            show()
-        }
+        janela = android.app.AlertDialog.Builder(contexto)
+            .setTitle("👥 Equipas")
+            .setView(conteudo)
+            .setNegativeButton("Fechar", null)
+            .setOnDismissListener { aoFechar() }
+            .create().apply {
+                window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                show()
+                window?.setLayout(MATCH_PARENT, WRAP_CONTENT)
+                getButton(android.app.AlertDialog.BUTTON_NEGATIVE).tag = "equipas-fechar"
+            }
         limparFormulario()
         desenharLista()
     }

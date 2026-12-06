@@ -63,6 +63,17 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
         setShadowLayer(8f, 0f, 0f, 0x88000000.toInt())
         isClickable = false
         isFocusable = false
+        alpha = 0f
+    }
+    private val esconderZoom = Runnable { textoZoom.animate().alpha(0f).setDuration(400).start() }
+
+    /** Mostra o zoom como marca de água enquanto se mexe nele e esconde-o logo a seguir. */
+    fun mostrarZoom(texto: String) {
+        textoZoom.text = texto
+        textoZoom.animate().cancel()
+        textoZoom.alpha = 1f
+        textoZoom.removeCallbacks(esconderZoom)
+        textoZoom.postDelayed(esconderZoom, 1200)
     }
     val botaoParte = contexto.botao("", "parte") { acoes.parte() }
     val botaoDestaque = contexto.botao("⭐ DESTAQUE", "destaque", AMARELO) { acoes.destaque() }
@@ -149,7 +160,7 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
                 },
             )
         }
-        escondiveis.addAll(listOf(topo, textoZoom, blocoCasa, blocoFora, botaoGravar, botaoTempo, reiniciar, botaoServico))
+        escondiveis.addAll(listOf(topo, blocoCasa, blocoFora, botaoGravar, botaoTempo, reiniciar, botaoServico))
         raiz.addView(
             aviso,
             FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER).apply {

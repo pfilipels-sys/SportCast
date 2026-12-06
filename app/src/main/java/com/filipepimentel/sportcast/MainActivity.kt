@@ -564,7 +564,7 @@ class MainActivity : ComponentActivity(), Acoes {
         val faixa = atual.faixa(naLarga)
         zoom = zoom.coerceIn(faixa.start, faixa.endInclusive)
         c.cameraControl.setZoomRatio(atual.razao(zoom, naLarga))
-        ecra.textoZoom.text = textoDeZoom(zoom)
+        ecra.mostrarZoom(textoDeZoom(zoom))
     }
 
     private fun textoDeZoom(v: Float) = String.format(Locale.US, "%.1f×", v)

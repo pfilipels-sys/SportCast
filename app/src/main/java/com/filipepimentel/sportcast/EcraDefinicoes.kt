@@ -17,6 +17,14 @@ class EcraDefinicoes(
     private val abrir: (Familia) -> Unit,
     private val aoFechar: () -> Unit,
 ) {
+    private fun imagemDe(f: Familia) = when (f) {
+        Familia.JOGO -> R.drawable.menu_jogo
+        Familia.MARCADOR -> R.drawable.menu_marcador
+        Familia.VIDEO -> R.drawable.menu_video
+        Familia.ACESSO -> R.drawable.menu_acesso
+        Familia.APLICACAO -> R.drawable.menu_aplicacao
+    }
+
     fun mostrar() {
         val contexto = atividade.temaDeJanela()
         val pagina = LinearLayout(contexto).apply {
@@ -32,7 +40,7 @@ class EcraDefinicoes(
             setPadding(contexto.dp(4), contexto.dp(12), 0, contexto.dp(4))
         })
 
-        fun linha(marca: String, icone: String, titulo: String, resumo: String, destaque: Boolean = false, acao: () -> Unit) {
+        fun linha(marca: String, icone: Int, titulo: String, resumo: String, destaque: Boolean = false, acao: () -> Unit) {
             val l = LinearLayout(contexto).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -45,7 +53,19 @@ class EcraDefinicoes(
                     acao()
                 }
             }
-            l.addView(TextView(contexto).apply { text = icone; textSize = 22f; setPadding(0, 0, contexto.dp(12), 0) })
+            l.addView(
+                android.widget.ImageView(contexto).apply {
+                    setImageResource(icone)
+                    scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                    clipToOutline = true
+                    outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        setColor(0xFF0A0D14.toInt())
+                        cornerRadius = contexto.dp(12).toFloat()
+                    }
+                },
+                LinearLayout.LayoutParams(contexto.dp(52), contexto.dp(52)).apply { setMargins(0, 0, contexto.dp(12), 0) },
+            )
             val textos = LinearLayout(contexto).apply { orientation = LinearLayout.VERTICAL }
             textos.addView(TextView(contexto).apply { text = titulo; setTextColor(0xFFFFFFFF.toInt()); textSize = 16f })
             textos.addView(TextView(contexto).apply { text = resumo; setTextColor(0xFF94A3B8.toInt()); textSize = 12f })
@@ -57,13 +77,13 @@ class EcraDefinicoes(
         }
 
         secao("ATALHOS")
-        linha("menu-equipas", "👥", "Equipas e jogadores", "Criar e escolher equipas") { equipas() }
+        linha("menu-equipas", R.drawable.menu_equipas, "Equipas e jogadores", "Criar e escolher equipas") { equipas() }
         linha(
-            "menu-comando", "📱", "Comando noutro telemóvel",
+            "menu-comando", R.drawable.menu_comando, "Comando noutro telemóvel",
             if (comandoLigado) "Ligado" else "Controlar o jogo à distância", comandoLigado,
         ) { comando() }
         secao("OPÇÕES")
-        for (f in Familia.entries) linha("menu-${f.name}", f.icone, f.titulo, f.resumo) { abrir(f) }
+        for (f in Familia.entries) linha("menu-${f.name}", imagemDe(f), f.titulo, f.resumo) { abrir(f) }
 
         janela = AlertDialog.Builder(contexto)
             .setTitle("⚙ Definições")

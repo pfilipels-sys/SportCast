@@ -55,4 +55,12 @@ class LicencaTest {
         assertEquals(null, CodigoLicenca.lerCopia(CodigoLicenca.copia(privada, CodigoLicenca.novoPar().second)))
         assertEquals(null, CodigoLicenca.lerCopia("SCK1:x"))
     }
+
+    @Test
+    fun chavePublicaDaAplicacaoEUmaChaveValida() {
+        val chave = java.security.KeyFactory.getInstance("EC").generatePublic(
+            java.security.spec.X509EncodedKeySpec(java.util.Base64.getDecoder().decode(ChaveLicenca.PUBLICA)),
+        ) as java.security.interfaces.ECPublicKey
+        assertEquals(256, chave.params.order.bitLength())
+    }
 }

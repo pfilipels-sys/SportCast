@@ -7,7 +7,7 @@ import java.io.File
 
 /** A chave pública que confirma os códigos de ativação. Vazia = a licença está desligada (sem teste nem bloqueio). */
 object ChaveLicenca {
-    const val PUBLICA = ""
+    const val PUBLICA = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAES162cUMcjHkcuDIBJK7KgTECn5pSGwMHX1EDDezsCzX27iDRLYXa8qDhDOBF20sLj6mYsoTSKAMvOrM0mOkJyQ=="
 }
 
 /** Teste de 14 dias e ativação com código. */

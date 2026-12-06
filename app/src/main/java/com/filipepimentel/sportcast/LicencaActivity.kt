@@ -123,7 +123,7 @@ class LicencaActivity : Activity() {
         setContentView(ScrollView(contexto).apply {
             setBackgroundColor(FUNDO)
             isFillViewport = true
-            addView(coluna, ScrollView.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            addView(coluna, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         })
     }
 

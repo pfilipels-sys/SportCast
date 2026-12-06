@@ -51,7 +51,7 @@ class GeradorActivity : Activity() {
         setContentView(ScrollView(this).apply {
             setBackgroundColor(FUNDO)
             isFillViewport = true
-            addView(conteudo, ScrollView.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            addView(conteudo, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         })
         desenhar()
     }

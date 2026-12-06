@@ -21,6 +21,16 @@ class EcraDesportos(
     private val aoFechar: () -> Unit,
 ) {
     companion object {
+        /** A imagem redonda pequena, para o botão do ecrã principal. */
+        fun icone(d: Desporto) = when (d) {
+            Desporto.FUTEBOL -> R.drawable.icone_desporto_futebol
+            Desporto.BASQUETEBOL -> R.drawable.icone_desporto_basquetebol
+            Desporto.TENIS -> R.drawable.icone_desporto_tenis
+            Desporto.VOLEIBOL -> R.drawable.icone_desporto_voleibol
+            Desporto.ANDEBOL -> R.drawable.icone_desporto_andebol
+            Desporto.HOQUEI_PATINS -> R.drawable.icone_desporto_hoquei
+        }
+
         fun foto(d: Desporto) = when (d) {
             Desporto.FUTEBOL -> R.drawable.desporto_futebol
             Desporto.BASQUETEBOL -> R.drawable.desporto_basquetebol

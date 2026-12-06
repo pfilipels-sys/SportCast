@@ -218,7 +218,14 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
         }
         botaoParte.visibility = ver(!novo.porSets)
         botaoServico.visibility = ver(novo.placar == TipoPlacar.TENIS)
-        botaoDesporto.text = if (deitado) "${novo.icone} ${novo.titulo}" else novo.icone
+        // A imagem do desporto no lugar do emoji; ao alto só a imagem, para poupar espaço
+        botaoDesporto.text = if (deitado) novo.titulo else ""
+        botaoDesporto.contentDescription = novo.titulo
+        contexto.getDrawable(EcraDesportos.icone(novo))?.let {
+            it.setBounds(0, 0, contexto.dp(28), contexto.dp(28))
+            botaoDesporto.setCompoundDrawablesRelative(it, null, null, null)
+        }
+        botaoDesporto.compoundDrawablePadding = if (deitado) contexto.dp(8) else 0
         aplicarVisibilidade()
     }
 

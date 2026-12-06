@@ -783,4 +783,14 @@ class GravacaoTest {
         captura("sobre")
         cenario.close()
     }
+
+    @Test
+    fun menuDeDesportosMostraCartoes() {
+        abrir()
+        tocar("desporto")
+        captura("menu-desportos")
+        noDialogo("desporto-BASQUETEBOL").perform(scrollTo(), click())
+        esperar("mudar para basquetebol") { preferencias.getString("desporto", "") == "BASQUETEBOL" }
+        cenario.close()
+    }
 }

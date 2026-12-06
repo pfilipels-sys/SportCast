@@ -948,14 +948,7 @@ class MainActivity : ComponentActivity(), Acoes {
             mostrarAviso("Pare primeiro a gravação para mudar de desporto.")
             return
         }
-        val lista = Desporto.MENU
-        val nomes = lista.map { "${it.icone}   ${it.titulo}" + if (it == jogo.desporto) "   ✓" else "" }
-        AlertDialog.Builder(this, R.style.SportCast_Dialogo)
-            .setTitle("Escolha o desporto")
-            .setItems(nomes.toTypedArray()) { _, i -> mudarDesporto(lista[i]) }
-            .setNegativeButton("Cancelar", null)
-            .setOnDismissListener { ecraInteiro() }
-            .mostrarFolha()
+        EcraDesportos(this, jogo.desporto, ::mudarDesporto, ::ecraInteiro).mostrar()
     }
 
     private fun mudarDesporto(novo: Desporto) {

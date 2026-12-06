@@ -285,7 +285,7 @@ class EcraOpcoes(
         if (familia == Familia.JOGO) pagina.addView(novo, contexto.margens())
 
         janela = AlertDialog.Builder(contexto)
-            .setTitle(familia.titulo)
+            .setCustomTitle(contexto.cabecalho(familia.imagem(), familia.titulo))
             .setView(ScrollView(contexto).apply { addView(pagina) })
             .setPositiveButton("Guardar") { _, _ ->
                 fun aplicar(equipa: Equipa, c: Pair<EditText, EscolhaDeCor>) {

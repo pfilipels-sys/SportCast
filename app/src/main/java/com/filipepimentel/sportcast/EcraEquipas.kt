@@ -120,7 +120,7 @@ class EcraEquipas(
             addView(corpo, FrameLayout.LayoutParams(MATCH_PARENT, if (deitado) altura else WRAP_CONTENT))
         }
         janela = android.app.AlertDialog.Builder(contexto)
-            .setTitle("👥 Equipas")
+            .setCustomTitle(contexto.cabecalho(R.drawable.menu_equipas, "Equipas"))
             .setView(conteudo)
             .setNegativeButton("Fechar", null)
             .setOnDismissListener { aoFechar() }

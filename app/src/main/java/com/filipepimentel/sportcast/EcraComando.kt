@@ -78,7 +78,7 @@ class EcraComando(
             contexto.margens(),
         )
         janela = AlertDialog.Builder(contexto)
-            .setTitle("📱 Controlo por outro telemóvel")
+            .setCustomTitle(contexto.cabecalho(R.drawable.menu_comando, "Comando noutro telemóvel"))
             .setView(ScrollView(contexto).apply { addView(conteudo) })
             .setNegativeButton("Fechar", null)
             .setOnDismissListener {

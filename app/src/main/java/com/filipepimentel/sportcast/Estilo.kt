@@ -214,3 +214,35 @@ fun android.app.Dialog.mostrarFolha() {
 }
 
 fun AlertDialog.Builder.mostrarFolha(): AlertDialog = create().also { it.mostrarFolha() }
+
+fun Familia.imagem() = when (this) {
+    Familia.JOGO -> R.drawable.menu_jogo
+    Familia.MARCADOR -> R.drawable.menu_marcador
+    Familia.VIDEO -> R.drawable.menu_video
+    Familia.ACESSO -> R.drawable.menu_acesso
+    Familia.APLICACAO -> R.drawable.menu_aplicacao
+}
+
+/** Título de janela com a ilustração do menu à esquerda. */
+fun Context.cabecalho(icone: Int, texto: String) = LinearLayout(this).apply {
+    gravity = Gravity.CENTER_VERTICAL
+    setPadding(dp(20), dp(16), dp(20), dp(4))
+    addView(
+        android.widget.ImageView(context).apply {
+            setImageResource(icone)
+            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            clipToOutline = true
+            outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+            background = GradientDrawable().apply {
+                setColor(0xFF0A0D14.toInt())
+                cornerRadius = dp(10).toFloat()
+            }
+        },
+        LinearLayout.LayoutParams(dp(40), dp(40)).apply { setMargins(0, 0, dp(12), 0) },
+    )
+    addView(TextView(context).apply {
+        text = texto
+        textSize = 20f
+        setTextColor(0xFFF4F6FB.toInt())
+    })
+}

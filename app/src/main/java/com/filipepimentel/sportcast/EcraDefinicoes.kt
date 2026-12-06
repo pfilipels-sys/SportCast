@@ -17,14 +17,6 @@ class EcraDefinicoes(
     private val abrir: (Familia) -> Unit,
     private val aoFechar: () -> Unit,
 ) {
-    private fun imagemDe(f: Familia) = when (f) {
-        Familia.JOGO -> R.drawable.menu_jogo
-        Familia.MARCADOR -> R.drawable.menu_marcador
-        Familia.VIDEO -> R.drawable.menu_video
-        Familia.ACESSO -> R.drawable.menu_acesso
-        Familia.APLICACAO -> R.drawable.menu_aplicacao
-    }
-
     fun mostrar() {
         val contexto = atividade.temaDeJanela()
         val pagina = LinearLayout(contexto).apply {
@@ -83,7 +75,7 @@ class EcraDefinicoes(
             if (comandoLigado) "Ligado" else "Controlar o jogo à distância", comandoLigado,
         ) { comando() }
         secao("OPÇÕES")
-        for (f in Familia.entries) linha("menu-${f.name}", imagemDe(f), f.titulo, f.resumo) { abrir(f) }
+        for (f in Familia.entries) linha("menu-${f.name}", f.imagem(), f.titulo, f.resumo) { abrir(f) }
 
         janela = AlertDialog.Builder(contexto)
             .setTitle("⚙ Definições")

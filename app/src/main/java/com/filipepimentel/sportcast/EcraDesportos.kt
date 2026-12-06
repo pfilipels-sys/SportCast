@@ -88,7 +88,7 @@ class EcraDesportos(
                 text = d.titulo.uppercase()
                 typeface = resources.getFont(R.font.anton)
                 // Mesmo estilo inclinado do nome SportCast
-                textSkewX = -0.2f
+                paint.textSkewX = -0.2f
                 letterSpacing = 0.04f
                 setTextColor(0xFFFFFFFF.toInt())
                 gravity = Gravity.CENTER

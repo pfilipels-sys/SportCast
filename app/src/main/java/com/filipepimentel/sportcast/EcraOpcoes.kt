@@ -74,7 +74,7 @@ class EcraOpcoes(
             val c = LinearLayout(contexto).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(contexto.dp(14), contexto.dp(4), contexto.dp(14), contexto.dp(12))
-                pintar(0xFF111827.toInt(), 16)
+                pintar(SUPERFICIE2, 16)
             }
             // As caixas das outras famílias são construídas mas nunca chegam ao ecrã
             if (de == familia) {

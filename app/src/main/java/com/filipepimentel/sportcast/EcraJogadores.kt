@@ -76,7 +76,7 @@ class EcraJogadores(
             addView(linhas)
             addView(contexto.botao("+ Adicionar jogador", "jogadores-novo") { adicionar() }, contexto.margens(MATCH_PARENT))
             addView(estadoGuardar)
-            addView(contexto.botao("Guardar jogadores", "jogadores-guardar", AZUL) { guardar() }, contexto.margens(MATCH_PARENT))
+            addView(contexto.botao("Guardar jogadores", "jogadores-guardar", ACENTO) { guardar() }, contexto.margens(MATCH_PARENT))
         }
         val cabecalho = LinearLayout(contexto).apply {
             gravity = Gravity.CENTER_VERTICAL
@@ -88,15 +88,13 @@ class EcraJogadores(
             }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             addView(contexto.botao("✕", "jogadores-fechar") { fechar() })
         }
-        janela = Dialog(atividade, android.R.style.Theme_Material_NoActionBar).apply {
+        janela = Dialog(atividade, R.style.SportCast_Dialogo).apply {
             setContentView(LinearLayout(contexto).apply {
                 orientation = LinearLayout.VERTICAL
-                fitsSystemWindows = true
-                setBackgroundColor(0xFF090D16.toInt())
                 addView(cabecalho)
                 addView(ScrollView(contexto).apply { addView(corpo) }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
             })
-            window?.setLayout(MATCH_PARENT, MATCH_PARENT)
+            ocuparEcra()
             window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             setOnCancelListener { fechar() }
             setOnKeyListener { _, tecla, evento ->
@@ -198,7 +196,7 @@ class EcraJogadores(
         })
         val temLista = atuais().isNotEmpty()
         val botoes = mutableListOf(
-            contexto.botao(if (temLista) "Substituir a lista" else "Usar esta lista", "jogadores-usar", AZUL) { aplicar(false) },
+            contexto.botao(if (temLista) "Substituir a lista" else "Usar esta lista", "jogadores-usar", ACENTO) { aplicar(false) },
         )
         if (temLista) botoes += contexto.botao("Juntar à lista", "jogadores-juntar") { aplicar(true) }
         botoes += contexto.botao("Ignorar", "jogadores-ignorar") {

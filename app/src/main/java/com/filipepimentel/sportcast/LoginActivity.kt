@@ -62,7 +62,7 @@ class LoginActivity : Activity() {
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         }
         setPadding(dp(14), dp(12), dp(14), dp(12))
-        pintar(0xFF1E293B.toInt())
+        pintar(SUPERFICIE2)
     }
 
     private fun desenhar() {
@@ -131,7 +131,7 @@ class LoginActivity : Activity() {
         }
         coluna.addView(mensagem)
 
-        principal = botao(if (criar) "CRIAR E ENTRAR" else "ENTRAR", "login-entrar", AZUL) { confirmar(criar) }
+        principal = botao(if (criar) "CRIAR E ENTRAR" else "ENTRAR", "login-entrar", ACENTO) { confirmar(criar) }
         coluna.addView(principal, LinearLayout.LayoutParams(MATCH_PARENT, dp(52)).apply { topMargin = dp(6) })
 
         val comBiometria = !criar && Conta.biometriaAtiva(this) && Biometria.disponivel(this)
@@ -146,7 +146,7 @@ class LoginActivity : Activity() {
             coluna.addView(TextView(this).apply {
                 text = "Esqueci-me da palavra-passe"
                 tag = "login-esqueci"
-                setTextColor(0xFF93C5FD.toInt())
+                setTextColor(ACENTO)
                 textSize = 14f
                 gravity = Gravity.CENTER
                 setPadding(0, dp(18), 0, dp(10))
@@ -155,7 +155,7 @@ class LoginActivity : Activity() {
         }
 
         val raiz = ScrollView(this).apply {
-            setBackgroundColor(0xFF050510.toInt())
+            setBackgroundColor(FUNDO)
             isFillViewport = true
             addView(coluna, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         }

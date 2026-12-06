@@ -80,7 +80,7 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
     val botaoDestaques = contexto.botao("", "destaques") { acoes.verDestaques() }
     val botaoTempo = contexto.botaoRedondo("▶", "tempo", VERDE) { acoes.tempo() }.apply { textSize = 24f }
     /** Menu de desportos: mostra o ícone e o nome do desporto em curso. */
-    val botaoDesporto = contexto.botao("", "desporto", AZUL) { acoes.desportos() }
+    val botaoDesporto = contexto.botao("", "desporto") { acoes.desportos() }
     private val botaoServico = contexto.botao("🎾 SERVIÇO", "servico") { acoes.servico() }
     private val botaoReiniciar = contexto.botao("↺", "reiniciar") { acoes.reiniciarTempo() }
     private var desporto = Desporto.ANDEBOL
@@ -102,8 +102,8 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
         textSize = 15f
         gravity = Gravity.CENTER
     }
-    val botaoVer = contexto.botao("▶ Ver", "ver-video", AZUL) {}
-    val botaoPartilhar = contexto.botao("📤 Partilhar", "partilhar-video", AZUL) {}
+    val botaoVer = contexto.botao("▶ Ver", "ver-video", ACENTO) {}
+    val botaoPartilhar = contexto.botao("📤 Partilhar", "partilhar-video", ACENTO) {}
     val accoesDoAviso: LinearLayout = contexto.linha(
         botaoVer, botaoPartilhar, contexto.botao("Fechar", "fechar-aviso") { aviso.visibility = View.GONE },
     )

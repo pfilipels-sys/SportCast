@@ -613,7 +613,7 @@ class MainActivity : ComponentActivity(), Acoes {
 
     private fun mostrarCamaras() {
         val relatorio = camaras?.relatorio(plano, lentePedida, entrega) ?: return
-        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        AlertDialog.Builder(this, R.style.SportCast_Dialogo)
             .setTitle("Câmaras deste telemóvel")
             .setMessage(relatorio)
             .setPositiveButton("Partilhar") { _, _ ->
@@ -759,7 +759,7 @@ class MainActivity : ComponentActivity(), Acoes {
         val instante = gravador.decorridoMs
         val tipos = jogo.desporto.destaques
         val nomes = tipos.map { jogo.nomeDestaque(it) }
-        android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        android.app.AlertDialog.Builder(this, R.style.SportCast_Dialogo)
             .setTitle("⭐ Que tipo de destaque?")
             .setItems(tipos.toTypedArray()) { _, i ->
                 if (gravador.aGravar && !destaqueADecorrer()) {
@@ -940,7 +940,7 @@ class MainActivity : ComponentActivity(), Acoes {
         }
         val lista = Desporto.MENU
         val nomes = lista.map { "${it.icone}   ${it.titulo}" + if (it == jogo.desporto) "   ✓" else "" }
-        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        AlertDialog.Builder(this, R.style.SportCast_Dialogo)
             .setTitle("Escolha o desporto")
             .setItems(nomes.toTypedArray()) { _, i -> mudarDesporto(lista[i]) }
             .setNegativeButton("Cancelar", null)

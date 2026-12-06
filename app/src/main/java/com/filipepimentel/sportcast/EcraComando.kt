@@ -68,7 +68,7 @@ class EcraComando(
         conteudo.addView(outro)
         var janela: AlertDialog? = null
         conteudo.addView(
-            contexto.botao("Ligar", "ligar-comando", AZUL) {
+            contexto.botao("Ligar", "ligar-comando", ACENTO) {
                 val escrito = outro.text.toString().trim()
                 if (escrito.length >= 4) {
                     janela?.dismiss()

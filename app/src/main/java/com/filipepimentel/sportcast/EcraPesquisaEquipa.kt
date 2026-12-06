@@ -59,20 +59,18 @@ class EcraPesquisaEquipa(
             gravity = Gravity.CENTER_VERTICAL
             setPadding(contexto.dp(14), contexto.dp(6), contexto.dp(14), contexto.dp(2))
             addView(termo, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            addView(contexto.botao("🔎", "web-procurar", AZUL) { procurar() })
+            addView(contexto.botao("🔎", "web-procurar", ACENTO) { procurar() })
             addView(contexto.botao("✕", "web-fechar") { janela?.dismiss() })
         }
         estado.text = "Escreva o nome da equipa e procure. Depois mantenha o dedo carregado sobre o emblema certo."
-        janela = Dialog(atividade, android.R.style.Theme_Material_NoActionBar).apply {
+        janela = Dialog(atividade, R.style.SportCast_Dialogo).apply {
             setContentView(LinearLayout(contexto).apply {
                 orientation = LinearLayout.VERTICAL
-                fitsSystemWindows = true
-                setBackgroundColor(0xFF090D16.toInt())
                 addView(barra)
                 addView(estado)
                 addView(web, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
             })
-            window?.setLayout(MATCH_PARENT, MATCH_PARENT)
+            ocuparEcra()
             window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             setOnDismissListener {
                 web.stopLoading()

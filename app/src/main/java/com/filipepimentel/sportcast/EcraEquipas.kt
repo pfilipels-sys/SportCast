@@ -60,7 +60,7 @@ class EcraEquipas(
     private val botaoRemoverLogo = contexto.botao("Remover logótipo", "equipa-sem-logo") { mostrarLogo("") }
     private val estadoFormulario = TextView(contexto).apply { setTextColor(0xFFFCA5A5.toInt()) }
     private val estadoFicheiro = TextView(contexto).apply { tag = "estado-ficheiro" }
-    private val botaoGuardar = contexto.botao("Adicionar equipa", "equipa-guardar", AZUL) { guardarEquipa() }
+    private val botaoGuardar = contexto.botao("Adicionar equipa", "equipa-guardar", ACENTO) { guardarEquipa() }
     private val botaoCancelar = contexto.botao("Cancelar edição", "equipa-cancelar") { limparFormulario() }
     private var aEditar: String? = null
     private var logo = ""
@@ -70,7 +70,7 @@ class EcraEquipas(
         fun coluna() = LinearLayout(contexto).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(contexto.dp(14), contexto.dp(4), contexto.dp(14), contexto.dp(12))
-            pintar(0xFF111827.toInt(), 16)
+            pintar(SUPERFICIE2, 16)
         }
         val formulario = coluna().apply {
             addView(tituloFormulario)
@@ -261,7 +261,7 @@ class EcraEquipas(
             )
             linhas.addView(contexto.coluna(Gravity.START, identificacao, botoes).apply {
                 background = GradientDrawable().apply {
-                    setColor(0xFF111827.toInt())
+                    setColor(SUPERFICIE2)
                     cornerRadius = contexto.dp(12).toFloat()
                 }
             }, contexto.margens(MATCH_PARENT))

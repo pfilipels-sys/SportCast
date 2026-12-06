@@ -39,7 +39,7 @@ class EcraDefinicoes(
                 tag = marca
                 isClickable = true
                 setPadding(contexto.dp(14), contexto.dp(12), contexto.dp(14), contexto.dp(12))
-                pintar(if (destaque) 0xFF14532D.toInt() else 0xFF111827.toInt(), 16)
+                pintar(if (destaque) 0xFF14532D.toInt() else SUPERFICIE2, 16)
                 setOnClickListener {
                     janela?.dismiss()
                     acao()

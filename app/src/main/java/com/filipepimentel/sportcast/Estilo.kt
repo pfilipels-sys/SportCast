@@ -22,7 +22,13 @@ import kotlin.math.roundToInt
 
 /** Cores e peças de ecrã usadas em toda a aplicação. */
 
-const val ESCURO = 0xCC0F172A.toInt()
+const val FUNDO = 0xFF0B1020.toInt()
+const val SUPERFICIE = 0xFF141B2D.toInt()
+const val SUPERFICIE2 = 0xFF1C2540.toInt()
+const val ACENTO = 0xFFFF7A1A.toInt()
+const val TEXTO_SUAVE = 0xFF8A94AD.toInt()
+/** Vidro: botões translúcidos sobre a imagem da câmara. */
+const val ESCURO = 0x99141B2D.toInt()
 const val VERMELHO = 0xFFDC2626.toInt()
 const val VERDE = 0xFF16A34A.toInt()
 const val LARANJA = 0xFFD97706.toInt()
@@ -41,7 +47,7 @@ fun View.pintar(cor: Int, raio: Int = 10) {
     background = GradientDrawable().apply {
         setColor(cor)
         cornerRadius = context.dp(raio).toFloat()
-        setStroke(context.dp(1), 0x40FFFFFF)
+        setStroke(context.dp(1), 0x24FFFFFF)
     }
 }
 
@@ -68,11 +74,13 @@ fun Context.botaoRedondo(texto: String, marca: String, cor: Int, acao: () -> Uni
 
 fun corDoTexto(fundo: Int): Int {
     val luz = 0.299 * Color.red(fundo) + 0.587 * Color.green(fundo) + 0.114 * Color.blue(fundo)
-    return if (luz > 160) Color.BLACK else Color.WHITE
+    return if (luz > 145) Color.BLACK else Color.WHITE
 }
 
-fun Context.botao(texto: String, marca: String, cor: Int = ESCURO, acao: () -> Unit) =
+fun Context.botao(texto: String, marca: String, corPedida: Int = ESCURO, acao: () -> Unit) =
     TextView(this).apply {
+        // Dentro das janelas o "vidro" passa a ser a superfície dos cartões
+        val cor = if (corPedida == ESCURO && this@botao is ContextoDeJanela) SUPERFICIE2 else corPedida
         text = texto
         tag = marca
         setTextColor(corDoTexto(cor or 0xFF000000.toInt()))
@@ -104,11 +112,23 @@ fun Context.coluna(alinhamento: Int, vararg filhos: View) = LinearLayout(this).a
 }
 
 /** Aspeto das janelas de opções. */
-fun Context.temaDeJanela() = ContextThemeWrapper(this, android.R.style.Theme_Material_Dialog_Alert)
+class ContextoDeJanela(base: Context) : ContextThemeWrapper(base, R.style.SportCast_Dialogo)
+
+fun Context.temaDeJanela() = ContextoDeJanela(this)
+
+/** Janela grande (listas, formulários): quase o ecrã todo, com os mesmos cantos das outras. */
+fun android.app.Dialog.ocuparEcra() {
+    val m = context.resources.displayMetrics
+    window?.setLayout((m.widthPixels * 0.94f).toInt(), (m.heightPixels * 0.92f).toInt())
+}
 
 fun Context.titulo(texto: String) = TextView(this).apply {
     text = texto
-    setTextColor(AMARELO)
+    setTextColor(TEXTO_SUAVE)
+    textSize = 12f
+    typeface = Typeface.DEFAULT_BOLD
+    letterSpacing = 0.06f
+    isAllCaps = true
     setPadding(0, dp(12), 0, dp(4))
 }
 
@@ -123,7 +143,7 @@ fun Context.campo(valor: String, marca: String, maximo: Int, dica: String = "") 
 }
 
 fun Activity.confirmar(titulo: String, texto: String, sim: String, aoFechar: () -> Unit, acao: () -> Unit) {
-    AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+    AlertDialog.Builder(this, R.style.SportCast_Dialogo)
         .setTitle(titulo)
         .setMessage(texto)
         .setPositiveButton(sim) { _, _ -> acao() }
@@ -175,7 +195,7 @@ class EscolhaDeCor(contexto: Context, inicial: Int, comCodigo: Boolean = false) 
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
                     setColor(c)
-                    setStroke(contexto.dp(if (c == cor) 4 else 1), if (c == cor) AMARELO else Color.GRAY)
+                    setStroke(contexto.dp(if (c == cor) 3 else 1), if (c == cor) Color.WHITE else 0x40FFFFFF)
                 }
                 setOnClickListener { escolher(c) }
             }

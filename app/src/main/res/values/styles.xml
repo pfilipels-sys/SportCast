@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- O aspeto único de todas as janelas da SportCast -->
+    <style name="SportCast.Animacao" parent="android:Animation">
+        <item name="android:windowEnterAnimation">@anim/folha_entra</item>
+        <item name="android:windowExitAnimation">@anim/folha_sai</item>
+    </style>
+
+    <style name="SportCast.Dialogo" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/folha_fundo</item>
+        <item name="android:windowAnimationStyle">@style/SportCast.Animacao</item>
+        <item name="android:colorAccent">#FFFF7A1A</item>
+        <item name="android:colorControlActivated">#FFFF7A1A</item>
+        <item name="android:colorControlNormal">#FF8A94AD</item>
+        <item name="android:textColorPrimary">#FFF4F6FB</item>
+        <item name="android:textColorSecondary">#FF8A94AD</item>
+        <item name="android:textColorHint">#FF5B6580</item>
+    </style>
+</resources>

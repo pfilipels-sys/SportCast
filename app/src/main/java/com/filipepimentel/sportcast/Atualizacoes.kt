@@ -50,7 +50,7 @@ object Atualizacoes {
             if (preferencias.getInt("dispensada", 0) >= nova.numero) return@Runnable
             atividade.runOnUiThread {
                 if (atividade.isFinishing || atividade.isDestroyed) return@runOnUiThread
-                AlertDialog.Builder(atividade, android.R.style.Theme_Material_Dialog_Alert)
+                AlertDialog.Builder(atividade, R.style.SportCast_Dialogo)
                     .setTitle("Há uma versão nova")
                     .setMessage("Está disponível a versão ${nova.numero} da SportCast. Quer descarregá-la?")
                     .setPositiveButton("Descarregar") { _, _ ->

@@ -24,7 +24,7 @@ import kotlin.math.roundToInt
 
 const val FUNDO = 0xFF0B1020.toInt()
 const val SUPERFICIE = 0xFF141B2D.toInt()
-const val SUPERFICIE2 = 0xFF1C2540.toInt()
+const val SUPERFICIE2 = 0x991C2540.toInt()
 const val ACENTO = 0xFFFF7A1A.toInt()
 const val TEXTO_SUAVE = 0xFF8A94AD.toInt()
 /** Vidro: botões translúcidos sobre a imagem da câmara. */

@@ -8,6 +8,7 @@
 
     <style name="SportCast.Dialogo" parent="android:Theme.Material.Dialog.Alert">
         <item name="android:windowBackground">@drawable/folha_fundo</item>
+        <item name="android:backgroundDimAmount">0.15</item>
         <item name="android:windowAnimationStyle">@style/SportCast.Animacao</item>
         <item name="android:colorAccent">#FFFF7A1A</item>
         <item name="android:colorControlActivated">#FFFF7A1A</item>

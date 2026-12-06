@@ -110,7 +110,7 @@ class GravacaoTest {
     /** Abre o ⚙ e toca numa linha do menu Definições (menu-equipas, menu-comando, menu-JOGO...). */
     private fun definicao(linha: String) {
         tocar("opcoes")
-        onView(withTagValue(equalTo<Any>("menu-$linha"))).inRoot(isDialog()).perform(click())
+        onView(withTagValue(equalTo<Any>("menu-$linha"))).inRoot(isDialog()).perform(scrollTo(), click())
         SystemClock.sleep(150)
     }
 

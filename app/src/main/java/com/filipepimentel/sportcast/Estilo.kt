@@ -149,7 +149,7 @@ fun Activity.confirmar(titulo: String, texto: String, sim: String, aoFechar: () 
         .setPositiveButton(sim) { _, _ -> acao() }
         .setNegativeButton("Cancelar", null)
         .setOnDismissListener { aoFechar() }
-        .show()
+        .mostrarFolha()
 }
 
 /** Escolha de cor: amostras redondas e, se [comCodigo], um campo "#RRGGBB". */
@@ -203,3 +203,14 @@ class EscolhaDeCor(contexto: Context, inicial: Int, comCodigo: Boolean = false) 
         }
     }
 }
+
+/** Abre a janela a subir de baixo, como uma folha. */
+fun android.app.Dialog.mostrarFolha() {
+    window?.let { w ->
+        w.setGravity(Gravity.BOTTOM)
+        w.attributes = w.attributes.apply { y = context.dp(12) }
+    }
+    show()
+}
+
+fun AlertDialog.Builder.mostrarFolha(): AlertDialog = create().also { it.mostrarFolha() }

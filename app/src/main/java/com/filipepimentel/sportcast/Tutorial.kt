@@ -46,7 +46,7 @@ class Tutorial(private val atividade: Activity, private val aoFechar: () -> Unit
                 aoFechar()
             }
             .create()
-            .also { it.show() }
+            .also { it.mostrarFolha() }
     }
 
     private fun desenhar() {

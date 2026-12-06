@@ -77,7 +77,7 @@ class EcraPesquisaEquipa(
                 web.destroy()
                 vista = null
             }
-            show()
+            mostrarFolha()
         }
     }
 

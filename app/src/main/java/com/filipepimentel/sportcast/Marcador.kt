@@ -8,6 +8,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Build
+import android.os.SystemClock
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
@@ -105,6 +106,9 @@ class Marcador(private val emblema: Bitmap? = null) {
         val inicio = x + espacoEmblema
 
         val tema = TemaMarcador.de(q.tema)
+        // Depois de marcar, o número da equipa pisca a laranja durante dois segundos
+        val piscar = q.golo != 0 && SystemClock.elapsedRealtime() - q.goloEm in 0..2_000L
+        val corPisca = Color.rgb(255, 122, 26)
         caixa.color = tema.caixa
         caixa.setShadowLayer(12 * s, 0f, 4 * s, Color.argb(115, 0, 0, 0))
         if (clube != null) canvas.drawCircle(inicioEmblema + raio, y + raio, raio, caixa)
@@ -160,8 +164,9 @@ class Marcador(private val emblema: Bitmap? = null) {
         val tamanhoNumero = if (colunasCasa.size > 1) px(18) else px(21)
         colunasCasa.forEachIndexed { i, valor ->
             // A coluna que fica junto ao centro é a mais escura; as outras (sets, jogos) são mais claras
-            bloco(golos, if (i == colunasCasa.lastIndex) tema.principal else tema.secundaria)
-            escrever(valor, golos, meio, tamanhoNumero, forte, Color.WHITE)
+            val a_piscar = piscar && q.golo == 1 && i == colunasCasa.lastIndex
+            bloco(golos, if (a_piscar) corPisca else if (i == colunasCasa.lastIndex) tema.principal else tema.secundaria)
+            escrever(valor, golos, meio, tamanhoNumero, forte, if (a_piscar) Color.rgb(26, 13, 0) else Color.WHITE)
             x += golos
         }
         val inicioCentro = x
@@ -176,8 +181,9 @@ class Marcador(private val emblema: Bitmap? = null) {
         x += tempo
         // Do lado de fora a ordem inverte-se, para a coluna principal ficar sempre junto ao centro
         colunasFora.asReversed().forEachIndexed { i, valor ->
-            bloco(golos, if (i == 0) tema.principal else tema.secundaria)
-            escrever(valor, golos, meio, tamanhoNumero, forte, Color.WHITE)
+            val a_piscar = piscar && q.golo == 2 && i == 0
+            bloco(golos, if (a_piscar) corPisca else if (i == 0) tema.principal else tema.secundaria)
+            escrever(valor, golos, meio, tamanhoNumero, forte, if (a_piscar) Color.rgb(26, 13, 0) else Color.WHITE)
             x += golos
         }
         escrever(q.nomeFora, nomeFora, meio, px(16), negrito, Color.WHITE)

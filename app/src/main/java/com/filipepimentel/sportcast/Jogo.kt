@@ -58,6 +58,9 @@ data class Quadro(
     val limiteFaltas: Int = 0,
     /** Texto da ficha de suspensão, por exemplo "2'". */
     val rotuloExclusao: String = "2'",
+    /** Última equipa a marcar (0 = ninguém, 1 = casa, 2 = fora) e quando (SystemClock.elapsedRealtime): o marcador pisca. */
+    val golo: Int = 0,
+    val goloEm: Long = 0L,
 )
 
 /** Os jogadores de cada equipa, mostrados ao lado quando começa a gravação da 1.ª parte. */

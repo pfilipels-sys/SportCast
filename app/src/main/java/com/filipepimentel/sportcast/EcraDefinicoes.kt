@@ -70,6 +70,6 @@ class EcraDefinicoes(
             .setView(ScrollView(contexto).apply { addView(pagina) })
             .setNegativeButton("Fechar", null)
             .setOnDismissListener { aoFechar() }
-            .show()
+            .mostrarFolha()
     }
 }

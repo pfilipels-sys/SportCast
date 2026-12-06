@@ -185,11 +185,23 @@ class EcraOpcoes(
             tag = "sobre"
             text = "SportCast ${versao.orEmpty()}\nPlacar e gravação de jogos para vários desportos.\n\n" +
                 "Privacidade: as equipas, os jogos e os vídeos ficam guardados neste telemóvel. A internet só é usada " +
-                "para o comando remoto, a pesquisa de logótipos e a verificação de versões novas."
+                "para o comando remoto, a pesquisa de logótipos e a verificação de versões novas.\n\n" +
+                "Contacto: pfilipels@gmail.com"
             setTextColor(0xFFF4F6FB.toInt())
             textSize = 13f
         })
-        conteudo.addView(contexto.botao("Ver o tutorial", "ver-tutorial") { Tutorial(atividade) {}.mostrar() }, contexto.margens())
+        conteudo.addView(
+            contexto.linha(
+                contexto.botao("Ver o tutorial", "ver-tutorial") { Tutorial(atividade) {}.mostrar() },
+                contexto.botao("✉ Contactar", "contactar") {
+                    val pedido = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
+                        data = android.net.Uri.parse("mailto:pfilipels@gmail.com")
+                        putExtra(android.content.Intent.EXTRA_SUBJECT, "SportCast")
+                    }
+                    runCatching { atividade.startActivity(pedido) }
+                },
+            ),
+        )
 
         caixa(Familia.APLICACAO)
         val textoTransparencia = TextView(contexto).apply { setPadding(0, contexto.dp(12), 0, 0) }
@@ -314,6 +326,6 @@ class EcraOpcoes(
             .setNegativeButton("Cancelar", null)
             .setNeutralButton("‹ Definições") { _, _ -> aoVoltar() }
             .setOnDismissListener { aoFechar() }
-            .show()
+            .mostrarFolha()
     }
 }

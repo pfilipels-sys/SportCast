@@ -106,7 +106,7 @@ class EcraJogadores(
                 }
             }
             setOnDismissListener { aoFechar() }
-            show()
+            mostrarFolha()
         }
         desenhar()
     }

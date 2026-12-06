@@ -58,7 +58,7 @@ object Atualizacoes {
                     }
                     .setNegativeButton("Agora não", null)
                     .setNeutralButton("Ignorar esta") { _, _ -> preferencias.edit().putInt("dispensada", nova.numero).apply() }
-                    .show()
+                    .mostrarFolha()
             }
         })
     }

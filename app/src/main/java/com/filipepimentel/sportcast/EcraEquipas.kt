@@ -126,7 +126,7 @@ class EcraEquipas(
             .setOnDismissListener { aoFechar() }
             .create().apply {
                 window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-                show()
+                mostrarFolha()
                 window?.setLayout(MATCH_PARENT, WRAP_CONTENT)
                 getButton(android.app.AlertDialog.BUTTON_NEGATIVE).tag = "equipas-fechar"
             }

@@ -197,7 +197,7 @@ class LoginActivity : Activity() {
                     seguir()
                 }
             }
-            .show()
+            .mostrarFolha()
     }
 
     private fun botao(texto: String, marca: String, cor: Int, acao: () -> Unit) =
@@ -291,7 +291,7 @@ class LoginActivity : Activity() {
                 }
             }
         }
-        dialogo.show()
+        dialogo.mostrarFolha()
     }
 }
 
@@ -348,5 +348,5 @@ fun Activity.alterarPasse() {
             }.start()
         }
     }
-    dialogo.show()
+    dialogo.mostrarFolha()
 }

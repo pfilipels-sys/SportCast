@@ -632,7 +632,7 @@ class MainActivity : ComponentActivity(), Acoes {
             }
             .setNegativeButton("Fechar", null)
             .setOnDismissListener { ecraInteiro() }
-            .show()
+            .mostrarFolha()
     }
 
     private fun semCamara() {
@@ -779,7 +779,7 @@ class MainActivity : ComponentActivity(), Acoes {
             }
             .setNegativeButton("Cancelar", null)
             .setOnDismissListener { ecraInteiro() }
-            .show()
+            .mostrarFolha()
     }
 
     /** Pedido do comando remoto: o tipo já vem escolhido no comando (sem tipo fica "Destaque"). */
@@ -955,7 +955,7 @@ class MainActivity : ComponentActivity(), Acoes {
             .setItems(nomes.toTypedArray()) { _, i -> mudarDesporto(lista[i]) }
             .setNegativeButton("Cancelar", null)
             .setOnDismissListener { ecraInteiro() }
-            .show()
+            .mostrarFolha()
     }
 
     private fun mudarDesporto(novo: Desporto) {
@@ -1053,8 +1053,26 @@ class MainActivity : ComponentActivity(), Acoes {
     // ---------- Estado ----------
 
     /** Atualiza o marcador do vídeo, os botões e o comando remoto. */
+    private var placarAnterior: String? = null
+    private var golo = 0
+    private var goloEm = 0L
+
     private fun atualizar() {
-        sobreposicao.quadro = jogo.quadro().copy(apresentacao = apresentacao, patrocinioTexto = definicoes.patrocinioTexto, patrocinioLogo = definicoes.patrocinioLogo, tema = definicoes.tema)
+        val base = jogo.quadro()
+        // Mudança no resultado do mesmo desporto = alguém marcou: o marcador gravado pisca
+        val placar = "${jogo.desporto.name}|${base.colunasCasa}|${base.colunasFora}"
+        val anterior = placarAnterior
+        placarAnterior = placar
+        if (anterior != null && anterior != placar && anterior.substringBefore('|') == jogo.desporto.name) {
+            val antes = anterior.substringAfter('|').split("|")
+            val casaMudou = antes.getOrNull(0) != base.colunasCasa.toString()
+            // Um novo jogo volta a zeros: aí não há nada a festejar
+            if ((if (casaMudou) base.colunasCasa else base.colunasFora).any { it != "0" }) {
+                golo = if (casaMudou) 1 else 2
+                goloEm = SystemClock.elapsedRealtime()
+            }
+        }
+        sobreposicao.quadro = base.copy(golo = golo, goloEm = goloEm, apresentacao = apresentacao, patrocinioTexto = definicoes.patrocinioTexto, patrocinioLogo = definicoes.patrocinioLogo, tema = definicoes.tema)
         val e = ecra
         e.apresentar(apresentacao != null)
         e.botaoTempo.text = if (jogo.aContar) "⏸" else "▶"

@@ -68,7 +68,14 @@ class LoginActivity : Activity() {
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         }
         setPadding(dp(14), dp(12), dp(14), dp(12))
-        pintar(SUPERFICIE2)
+        pintar(0x8C0E1428.toInt(), 14)
+    }
+
+    private var fundo: FundoVideo? = null
+
+    override fun onDestroy() {
+        fundo?.parar()
+        super.onDestroy()
     }
 
     private fun desenhar() {
@@ -138,15 +145,27 @@ class LoginActivity : Activity() {
         coluna.addView(mensagem)
 
         principal = botao(if (criar) "CRIAR E ENTRAR" else "ENTRAR", "login-entrar", ACENTO) { confirmar(criar) }
-        coluna.addView(principal, LinearLayout.LayoutParams(MATCH_PARENT, dp(52)).apply { topMargin = dp(6) })
+            .apply { pintar(ACENTO, 22) }
 
         val comBiometria = !criar && Conta.biometriaAtiva(this) && Biometria.disponivel(this)
+        // ENTRAR e, se estiver ativa, a impressão digital (só o desenho) na mesma linha
+        val acoes = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        acoes.addView(principal, LinearLayout.LayoutParams(0, dp(44), 1f))
         if (comBiometria) {
-            coluna.addView(
-                botao("👆 USAR IMPRESSÃO DIGITAL", "login-biometria", VERDE) { impressaoDigital() },
-                LinearLayout.LayoutParams(MATCH_PARENT, dp(52)).apply { topMargin = dp(10) },
-            )
+            val dedo = botao("", "login-biometria", VERDE) { impressaoDigital() }.apply {
+                contentDescription = "Usar impressão digital"
+                minWidth = dp(44)
+                minHeight = dp(44)
+                setPadding(0, 0, 0, 0)
+                pintarRedondo(VERDE)
+                getDrawable(R.drawable.ic_impressao)?.let {
+                    it.setBounds(0, 0, dp(26), dp(26))
+                    setCompoundDrawablesRelative(it, null, null, null)
+                }
+            }
+            acoes.addView(dedo, LinearLayout.LayoutParams(dp(44), dp(44)).apply { leftMargin = dp(10) })
         }
+        coluna.addView(acoes, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) })
 
         if (!criar) {
             coluna.addView(TextView(this).apply {
@@ -160,13 +179,21 @@ class LoginActivity : Activity() {
             })
         }
 
-        val raiz = ScrollView(this).apply {
-            setBackgroundColor(FUNDO)
+        val deitado = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        fundo?.parar()
+        val video = FundoVideo(this, deitado)
+        fundo = video
+        val rolagem = ScrollView(this).apply {
             isFillViewport = true
             addView(coluna, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         }
+        val raiz = android.widget.FrameLayout(this).apply {
+            setBackgroundColor(FUNDO)
+            addView(video, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            addView(rolagem, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        }
         // O ecrã vai de ponta a ponta: deixa espaço para a barra do sistema e para o teclado
-        ViewCompat.setOnApplyWindowInsetsListener(raiz) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(rolagem) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             v.setPadding(b.left, b.top, b.right, b.bottom)
             WindowInsetsCompat.CONSUMED

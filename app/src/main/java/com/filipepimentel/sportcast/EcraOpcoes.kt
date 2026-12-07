@@ -171,6 +171,47 @@ class EcraOpcoes(
         ))
         conteudo.addView(estadoPatrocinio)
         desenharLogoPatrocinio()
+        val patrocinioTema = grupo(
+            "Tema do rodapé", "patrocinio-tema",
+            listOf("0" to "Néon SportCast", "1" to "Transparente (logótipo e texto)"),
+            definicoes.patrocinioTema.toString(), ativo = true,
+        )
+        val patrocinioVelocidade = grupo(
+            "Velocidade do texto", "patrocinio-vel",
+            listOf("0" to "Lenta", "1" to "Normal", "2" to "Rápida"),
+            definicoes.patrocinioVelocidade.toString(), ativo = true,
+        )
+        caixa(Familia.MARCADOR)
+        conteudo.addView(contexto.titulo("Marca de água do golo"))
+        val marcaGolo = CheckBox(contexto).apply {
+            text = "Mostrar o logótipo da equipa ao marcar (2 segundos)"
+            tag = "marca-golo"
+            isChecked = definicoes.marcaGolo
+            conteudo.addView(this)
+        }
+        val marcaPosicao = grupo(
+            "Posição", "marca-golo-posicao",
+            listOf("0" to "Canto", "1" to "Centro com \"GOLO!\""), definicoes.marcaGoloPosicao.toString(), ativo = true,
+        )
+        val marcaTamanho = grupo(
+            "Tamanho", "marca-golo-tamanho",
+            listOf("0" to "Pequeno", "1" to "Médio", "2" to "Grande"), definicoes.marcaGoloTamanho.toString(), ativo = true,
+        )
+        val textoOpacidade = TextView(contexto).apply { setPadding(0, contexto.dp(10), 0, 0) }
+        val marcaOpacidade = android.widget.SeekBar(contexto).apply {
+            tag = "marca-golo-opacidade"
+            max = 70
+            progress = (definicoes.marcaGoloOpacidade - 30).coerceIn(0, 70)
+            fun mostrar() { textoOpacidade.text = "Transparência da marca de água: ${progress + 30}%" }
+            mostrar()
+            setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: android.widget.SeekBar?, p: Int, deUtilizador: Boolean) = mostrar()
+                override fun onStartTrackingTouch(s: android.widget.SeekBar?) {}
+                override fun onStopTrackingTouch(s: android.widget.SeekBar?) {}
+            })
+        }
+        conteudo.addView(textoOpacidade)
+        conteudo.addView(marcaOpacidade)
         caixa(Familia.MARCADOR)
         val emblema = escolha("Mostrar logótipo SportCast no marcador do vídeo", "emblema", jogo.mostrarEmblema)
         caixa(Familia.VIDEO)
@@ -351,6 +392,12 @@ class EcraOpcoes(
                 definicoes.transparenciaBotoes = transparencia.progress
                 definicoes.patrocinioTexto = patrocinioTexto.text.toString().trim()
                 definicoes.patrocinioLogo = logoDoPatrocinio
+                definicoes.patrocinioTema = patrocinioTema().toIntOrNull() ?: 0
+                definicoes.patrocinioVelocidade = patrocinioVelocidade().toIntOrNull() ?: 1
+                definicoes.marcaGolo = marcaGolo.isChecked
+                definicoes.marcaGoloPosicao = marcaPosicao().toIntOrNull() ?: 0
+                definicoes.marcaGoloTamanho = marcaTamanho().toIntOrNull() ?: 1
+                definicoes.marcaGoloOpacidade = marcaOpacidade.progress + 30
                 var mudouCamara = false
                 if (!aGravar) {
                     val novaQualidade = qualidade()

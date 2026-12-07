@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Build
 import android.os.SystemClock
@@ -18,9 +19,21 @@ import kotlin.math.roundToInt
 /** Cores do marcador gravado: Clássico, TV e Minimalista. */
 class TemaMarcador(
     val caixa: Int, val principal: Int, val secundaria: Int, val centro: Int, val parte: Int, val relogio: Int,
+    /** 0 = barra clássica; ver as constantes ESTILO_* para os desenhos novos. */
+    val estilo: Int = 0,
+    val nome: Int = Color.WHITE,
+    val numero: Int = Color.WHITE,
 ) {
     companion object {
-        val NOMES = listOf("Clássico", "TV", "Minimalista")
+        const val ESTILO_NEON = 1
+        const val ESTILO_PILULAS = 2
+        const val ESTILO_TELEVISAO = 3
+        const val ESTILO_VIDRO = 4
+        const val ESTILO_EMPILHADO = 5
+        val NOMES = listOf(
+            "Clássico", "TV", "Minimalista", "Néon SportCast", "Pílulas",
+            "Televisão", "Vidro", "Empilhado",
+        )
         private val TEMAS = listOf(
             TemaMarcador(
                 Color.argb(235, 15, 23, 42), Color.rgb(30, 41, 59), Color.rgb(51, 65, 85),
@@ -33,6 +46,31 @@ class TemaMarcador(
             TemaMarcador(
                 Color.argb(120, 0, 0, 0), Color.argb(110, 0, 0, 0), Color.argb(60, 0, 0, 0),
                 Color.argb(150, 0, 0, 0), Color.rgb(226, 232, 240), Color.WHITE,
+            ),
+            TemaMarcador(
+                Color.rgb(10, 8, 18), Color.rgb(10, 8, 18), Color.rgb(10, 8, 18),
+                Color.rgb(20, 14, 34), Color.rgb(255, 154, 31), Color.WHITE,
+                ESTILO_NEON, Color.WHITE, Color.rgb(255, 200, 58),
+            ),
+            TemaMarcador(
+                Color.TRANSPARENT, Color.TRANSPARENT, Color.TRANSPARENT,
+                Color.rgb(11, 16, 32), Color.rgb(250, 204, 21), Color.WHITE,
+                ESTILO_PILULAS, Color.WHITE, Color.WHITE,
+            ),
+            TemaMarcador(
+                Color.WHITE, Color.rgb(17, 17, 17), Color.rgb(17, 17, 17),
+                Color.rgb(250, 204, 21), Color.rgb(17, 17, 17), Color.rgb(17, 17, 17),
+                ESTILO_TELEVISAO, Color.rgb(17, 17, 17), Color.WHITE,
+            ),
+            TemaMarcador(
+                Color.argb(70, 255, 255, 255), Color.TRANSPARENT, Color.TRANSPARENT,
+                Color.argb(110, 0, 0, 0), Color.rgb(255, 210, 58), Color.WHITE,
+                ESTILO_VIDRO, Color.WHITE, Color.WHITE,
+            ),
+            TemaMarcador(
+                Color.argb(240, 10, 14, 28), Color.WHITE, Color.WHITE,
+                Color.rgb(250, 204, 21), Color.rgb(17, 17, 17), Color.rgb(17, 17, 17),
+                ESTILO_EMPILHADO, Color.WHITE, Color.rgb(17, 17, 17),
             ),
         )
         fun de(indice: Int) = TEMAS[indice.coerceIn(0, TEMAS.lastIndex)]
@@ -49,6 +87,9 @@ class Marcador(private val emblema: Bitmap? = null) {
     private val negrito = letra(Typeface.SANS_SERIF, 800)
     private val forte = letra(Typeface.SANS_SERIF, 900)
     private val relogio = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+    private val italico = if (Build.VERSION.SDK_INT >= 28) Typeface.create(Typeface.SANS_SERIF, 900, true)
+    else Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD_ITALIC)
+    private val gradiente = Paint(Paint.ANTI_ALIAS_FLAG)
 
     private fun letra(base: Typeface, peso: Int): Typeface =
         if (Build.VERSION.SDK_INT >= 28) Typeface.create(base, peso, false)
@@ -83,8 +124,12 @@ class Marcador(private val emblema: Bitmap? = null) {
         val raio = alturaCaixa / 2
         // O emblema fica à parte, num círculo antes do placar
         val espacoEmblema = if (clube != null) alturaCaixa + px(6) else 0f
-        val placar = raio * 2 + golos * (colunasCasa.size + colunasFora.size) + nomeCasa + nomeFora + tempo +
-            listOfNotNull(logoCasa, logoFora).size * caixaLogo
+        val tema = TemaMarcador.de(q.tema)
+        val empilhado = tema.estilo == TemaMarcador.ESTILO_EMPILHADO
+        val placar = if (empilhado) px(220) else raio * 2 + golos * (colunasCasa.size + colunasFora.size) +
+            nomeCasa + nomeFora + tempo + listOfNotNull(logoCasa, logoFora).size * caixaLogo
+        // O placar empilhado é mais alto: duas linhas e uma faixa com a parte e o tempo
+        val alturaPlaca = if (empilhado) px(86) else alturaCaixa
         val total = espacoEmblema + placar
 
         val margem = px(20)
@@ -97,36 +142,79 @@ class Marcador(private val emblema: Bitmap? = null) {
         val aoAlto = ch > cw
         val deBaixo = if (aoAlto) max(px(112), ch * 0.24f) else px(112)
         // Com a imagem a encher um ecrã comprido, o topo dela fica atrás das duas filas de botões
-        val folgaEmCima = if (ch >= cw * 1.9f) 0.19f else 0.13f
+        val folgaEmCima = if (ch >= cw * 1.9f) 0.26f else 0.20f
         val deCima = if (aoAlto) max(px(58), ch * folgaEmCima) else px(58)
-        var y = if (q.posicao.emBaixo) ch - alturaCaixa - deBaixo else deCima
+        var y = if (q.posicao.emBaixo) ch - alturaPlaca - deBaixo else deCima
         x = max(8f, x)
-        y = max(8f, min(ch - alturaCaixa - px(8), y))
+        y = max(8f, min(ch - alturaPlaca - px(8), y))
         val inicioEmblema = x
         val inicio = x + espacoEmblema
 
-        val tema = TemaMarcador.de(q.tema)
         // Depois de marcar, o número da equipa pisca a laranja durante dois segundos
         val piscar = q.golo != 0 && SystemClock.elapsedRealtime() - q.goloEm in 0..2_000L
         val corPisca = Color.rgb(255, 122, 26)
-        caixa.color = tema.caixa
+        val pilulas = tema.estilo == TemaMarcador.ESTILO_PILULAS
+        val neon = tema.estilo == TemaMarcador.ESTILO_NEON
+        val tv = tema.estilo == TemaMarcador.ESTILO_TELEVISAO
+        val vidro = tema.estilo == TemaMarcador.ESTILO_VIDRO
+        val raioCaixa = when {
+            empilhado -> px(10)
+            tv -> px(6)
+            neon -> px(14)
+            else -> raio
+        }
+        caixa.color = if (pilulas) Color.argb(235, 11, 16, 32) else tema.caixa
         caixa.setShadowLayer(12 * s, 0f, 4 * s, Color.argb(115, 0, 0, 0))
         if (clube != null) canvas.drawCircle(inicioEmblema + raio, y + raio, raio, caixa)
-        arredondado(canvas, inicio, y, placar, alturaCaixa, raio)
+        caixa.color = tema.caixa
+        if (!pilulas) arredondado(canvas, inicio, y, placar, alturaPlaca, raioCaixa)
         caixa.clearShadowLayer()
+        // Contornos: néon com degradê laranja, rosa e roxo; vidro com uma linha branca
+        if (neon || vidro) {
+            gradiente.style = Paint.Style.STROKE
+            gradiente.strokeWidth = 2f * s
+            if (neon) {
+                gradiente.shader = android.graphics.LinearGradient(
+                    inicio, y, inicio + placar, y + alturaPlaca,
+                    intArrayOf(Color.rgb(255, 154, 31), Color.rgb(255, 79, 160), Color.rgb(106, 92, 255)),
+                    null, Shader.TileMode.CLAMP,
+                )
+            } else {
+                gradiente.shader = null
+                gradiente.color = Color.argb(150, 255, 255, 255)
+            }
+            retangulo.set(inicio + s, y + s, inicio + placar - s, y + alturaPlaca - s)
+            canvas.drawRoundRect(retangulo, raioCaixa, raioCaixa, gradiente)
+            gradiente.shader = null
+        }
 
-        /** Meia-lua de uma das pontas do placar. */
+        /** Ponta do placar: meia-lua da equipa, faixa (televisão) ou ponto (néon e vidro). */
         fun ponta(cor: Int, esquerda: Boolean) {
             caixa.color = cor
-            retangulo.set(x, y, x + raio, y + alturaCaixa)
-            val cantos = if (esquerda) {
-                floatArrayOf(raio, raio, 0f, 0f, 0f, 0f, raio, raio)
-            } else {
-                floatArrayOf(0f, 0f, raio, raio, raio, raio, 0f, 0f)
+            when {
+                tv -> {
+                    val r = px(6)
+                    val larg = px(8)
+                    val xe = if (esquerda) x else x + raio - larg
+                    retangulo.set(xe, y, xe + larg, y + alturaCaixa)
+                    val cantos = if (esquerda) floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r) else floatArrayOf(0f, 0f, r, r, r, r, 0f, 0f)
+                    contorno.rewind()
+                    contorno.addRoundRect(retangulo, cantos, Path.Direction.CW)
+                    canvas.drawPath(contorno, caixa)
+                }
+                neon || vidro -> canvas.drawCircle(x + raio, y + alturaCaixa / 2, px(5), caixa)
+                else -> {
+                    retangulo.set(x, y, x + raio, y + alturaCaixa)
+                    val cantos = if (esquerda) {
+                        floatArrayOf(raio, raio, 0f, 0f, 0f, 0f, raio, raio)
+                    } else {
+                        floatArrayOf(0f, 0f, raio, raio, raio, raio, 0f, 0f)
+                    }
+                    contorno.rewind()
+                    contorno.addRoundRect(retangulo, cantos, Path.Direction.CW)
+                    canvas.drawPath(contorno, caixa)
+                }
             }
-            contorno.rewind()
-            contorno.addRoundRect(retangulo, cantos, Path.Direction.CW)
-            canvas.drawPath(contorno, caixa)
             x += raio
         }
         fun bloco(w: Float, cor: Int) {
@@ -151,50 +239,143 @@ class Marcador(private val emblema: Bitmap? = null) {
             canvas.drawBitmap(imagem, null, retangulo, desenho)
             x += caixaLogo
         }
+        val fonteNome = if (neon) italico else negrito
+        val fonteNumero = if (neon) italico else forte
+        /** Um número do placar; nas pílulas fica numa caixa branca com a cor da equipa. */
+        fun numero(valor: String, cor: Int, principal: Boolean, piscando: Boolean) {
+            val corNumero = if (piscando) Color.rgb(26, 13, 0) else if (pilulas) cor else tema.numero
+            if (pilulas) {
+                bloco(golos, cor)
+                caixa.color = if (piscando) corPisca else Color.WHITE
+                arredondado(canvas, x + px(4), y + px(7), golos - px(8), alturaCaixa - px(14), px(8))
+            } else {
+                bloco(golos, if (piscando) corPisca else if (principal) tema.principal else tema.secundaria)
+            }
+            escrever(valor, golos, meio, if (colunasCasa.size > 1) px(18) else px(21), fonteNumero, corNumero)
+            x += golos
+        }
 
         clube?.let {
             retangulo.set(inicioEmblema + folga, y + folga, inicioEmblema + alturaCaixa - folga, y + alturaCaixa - folga)
             canvas.drawBitmap(it, null, retangulo, desenho)
         }
-        x = inicio
-        ponta(q.corCasa, esquerda = true)
-        logoCasa?.let(::logotipo)
-        escrever(q.nomeCasa, nomeCasa, meio, px(16), negrito, Color.WHITE)
-        x += nomeCasa
-        val tamanhoNumero = if (colunasCasa.size > 1) px(18) else px(21)
-        colunasCasa.forEachIndexed { i, valor ->
-            // A coluna que fica junto ao centro é a mais escura; as outras (sets, jogos) são mais claras
-            val a_piscar = piscar && q.golo == 1 && i == colunasCasa.lastIndex
-            bloco(golos, if (a_piscar) corPisca else if (i == colunasCasa.lastIndex) tema.principal else tema.secundaria)
-            escrever(valor, golos, meio, tamanhoNumero, forte, if (a_piscar) Color.rgb(26, 13, 0) else Color.WHITE)
-            x += golos
-        }
-        val inicioCentro = x
-        bloco(tempo, tema.centro)
-        escrever(q.parte, tempo, y + alturaCaixa * 0.27f, px(9), negrito, tema.parte)
-        if (q.mostrarRelogio) {
-            escrever(q.tempo, tempo, y + alturaCaixa * 0.68f, px(16), relogio, tema.relogio)
+        var inicioCentro = inicio + placar / 2 - tempo / 2
+        if (empilhado) {
+            val linhaAltura = px(34)
+            val rodapeAltura = alturaPlaca - 2 * linhaAltura
+            val largNumeros = min(px(34) + (max(colunasCasa.size, colunasFora.size) - 1) * px(26), placar / 2)
+            for (i in 0..1) {
+                val casa = i == 0
+                val yy = y + i * linhaAltura
+                val cor = if (casa) q.corCasa else q.corFora
+                // Faixa da cor da equipa
+                caixa.color = cor
+                val r = px(10)
+                retangulo.set(inicio, yy, inicio + px(6), yy + linhaAltura)
+                contorno.rewind()
+                contorno.addRoundRect(
+                    retangulo,
+                    if (casa) floatArrayOf(r, r, 0f, 0f, 0f, 0f, 0f, 0f) else FloatArray(8),
+                    Path.Direction.CW,
+                )
+                canvas.drawPath(contorno, caixa)
+                // Nome à esquerda
+                texto.typeface = negrito
+                texto.textSize = px(15)
+                texto.color = Color.WHITE
+                texto.textAlign = Paint.Align.LEFT
+                texto.textScaleX = 1f
+                val nome = if (casa) q.nomeCasa else q.nomeFora
+                val espaco = placar - largNumeros - px(20)
+                val medida = texto.measureText(nome)
+                if (medida > espaco) texto.textScaleX = espaco / medida
+                val m = texto.fontMetrics
+                canvas.drawText(nome, inicio + px(14), yy + linhaAltura / 2 - (m.ascent + m.descent) / 2, texto)
+                texto.textAlign = Paint.Align.CENTER
+                texto.textScaleX = 1f
+                // Caixa branca com o número
+                val piscando = piscar && q.golo == (if (casa) 1 else 2)
+                caixa.color = if (piscando) corPisca else Color.WHITE
+                retangulo.set(inicio + placar - largNumeros, yy, inicio + placar, yy + linhaAltura)
+                contorno.rewind()
+                contorno.addRoundRect(
+                    retangulo,
+                    if (casa) floatArrayOf(0f, 0f, r, r, 0f, 0f, 0f, 0f) else FloatArray(8),
+                    Path.Direction.CW,
+                )
+                canvas.drawPath(contorno, caixa)
+                x = inicio + placar - largNumeros
+                val valores = (if (casa) colunasCasa else colunasFora).joinToString(" ")
+                escrever(valores, largNumeros, yy + linhaAltura / 2, px(19), forte, Color.rgb(17, 17, 17))
+            }
+            // Linha entre as equipas e faixa amarela com a parte e o tempo
+            caixa.color = Color.argb(50, 255, 255, 255)
+            canvas.drawRect(inicio + px(6), y + linhaAltura - 1f, inicio + placar - largNumeros, y + linhaAltura + 1f, caixa)
+            caixa.color = tema.centro
+            retangulo.set(inicio, y + 2 * linhaAltura, inicio + placar, y + alturaPlaca)
+            contorno.rewind()
+            val rb = px(10)
+            contorno.addRoundRect(retangulo, floatArrayOf(0f, 0f, 0f, 0f, rb, rb, rb, rb), Path.Direction.CW)
+            canvas.drawPath(contorno, caixa)
+            val centroRodape = y + 2 * linhaAltura + rodapeAltura / 2
+            texto.textSize = px(11)
+            texto.typeface = negrito
+            texto.color = tema.parte
+            texto.textScaleX = 1f
+            val mf = texto.fontMetrics
+            texto.textAlign = Paint.Align.LEFT
+            canvas.drawText(q.parte, inicio + px(10), centroRodape - (mf.ascent + mf.descent) / 2, texto)
+            texto.typeface = relogio
+            texto.textSize = px(12)
+            texto.textAlign = Paint.Align.RIGHT
+            canvas.drawText(if (q.mostrarRelogio) q.tempo else q.historico, inicio + placar - px(10), centroRodape - (mf.ascent + mf.descent) / 2, texto)
+            texto.textAlign = Paint.Align.CENTER
         } else {
-            // Sem cronómetro: por baixo da parte vê-se o resultado dos sets já jogados
-            escrever(q.historico, tempo, y + alturaCaixa * 0.68f, px(12), relogio, tema.relogio)
+            x = inicio
+            ponta(q.corCasa, esquerda = true)
+            if (pilulas) bloco(nomeCasa + (if (logoCasa != null) caixaLogo else 0f), q.corCasa)
+            logoCasa?.let(::logotipo)
+            escrever(q.nomeCasa, nomeCasa, meio, px(16), fonteNome, tema.nome)
+            x += nomeCasa
+            colunasCasa.forEachIndexed { i, valor ->
+                // A coluna que fica junto ao centro é a mais escura; as outras (sets, jogos) são mais claras
+                numero(valor, q.corCasa, i == colunasCasa.lastIndex, piscar && q.golo == 1 && i == colunasCasa.lastIndex)
+            }
+            inicioCentro = x
+            if (pilulas) {
+                caixa.color = tema.centro
+                arredondado(canvas, x, y, tempo, alturaCaixa, raio)
+                gradiente.style = Paint.Style.STROKE
+                gradiente.strokeWidth = 2f * s
+                gradiente.color = Color.WHITE
+                retangulo.set(x + s, y + s, x + tempo - s, y + alturaCaixa - s)
+                canvas.drawRoundRect(retangulo, raio, raio, gradiente)
+            } else {
+                bloco(tempo, tema.centro)
+            }
+            escrever(q.parte, tempo, y + alturaCaixa * 0.27f, px(9), negrito, tema.parte)
+            if (q.mostrarRelogio) {
+                escrever(q.tempo, tempo, y + alturaCaixa * 0.68f, px(16), relogio, tema.relogio)
+            } else {
+                // Sem cronómetro: por baixo da parte vê-se o resultado dos sets já jogados
+                escrever(q.historico, tempo, y + alturaCaixa * 0.68f, px(12), relogio, tema.relogio)
+            }
+            x += tempo
+            // Do lado de fora a ordem inverte-se, para a coluna principal ficar sempre junto ao centro
+            colunasFora.asReversed().forEachIndexed { i, valor ->
+                numero(valor, q.corFora, i == 0, piscar && q.golo == 2 && i == 0)
+            }
+            if (pilulas) bloco(nomeFora + (if (logoFora != null) caixaLogo else 0f), q.corFora)
+            escrever(q.nomeFora, nomeFora, meio, px(16), fonteNome, tema.nome)
+            x += nomeFora
+            logoFora?.let(::logotipo)
+            ponta(q.corFora, esquerda = false)
         }
-        x += tempo
-        // Do lado de fora a ordem inverte-se, para a coluna principal ficar sempre junto ao centro
-        colunasFora.asReversed().forEachIndexed { i, valor ->
-            val a_piscar = piscar && q.golo == 2 && i == 0
-            bloco(golos, if (a_piscar) corPisca else if (i == 0) tema.principal else tema.secundaria)
-            escrever(valor, golos, meio, tamanhoNumero, forte, if (a_piscar) Color.rgb(26, 13, 0) else Color.WHITE)
-            x += golos
-        }
-        escrever(q.nomeFora, nomeFora, meio, px(16), negrito, Color.WHITE)
-        x += nomeFora
-        logoFora?.let(::logotipo)
-        ponta(q.corFora, esquerda = false)
 
         // Exclusões: caixas amarelas do lado da equipa, por baixo (ou por cima) do marcador
         val alturaExcl = px(22)
         val larguraExcl = px(74)
-        val yExcl = if (q.posicao.emBaixo) y - alturaExcl - px(4) else y + alturaCaixa + px(4)
+        val yExcl = if (q.posicao.emBaixo) y - alturaExcl - px(4) else y + alturaPlaca + px(4)
         fun exclusao(esquerda: Float, segundos: Int) {
             caixa.color = Color.rgb(250, 204, 21)
             arredondado(canvas, esquerda, yExcl, larguraExcl, alturaExcl, alturaExcl / 2)
@@ -223,44 +404,111 @@ class Marcador(private val emblema: Bitmap? = null) {
         }
 
         q.apresentacao?.let {
-            val topo = if (q.posicao.emBaixo) px(58) else y + alturaCaixa + px(36)
+            val topo = if (q.posicao.emBaixo) px(58) else y + alturaPlaca + px(36)
             val fundo = if (q.posicao.emBaixo) y - alturaExcl - px(16) else ch - deBaixo
             apresentar(canvas, cw, s, topo, fundo, it, q)
         }
         if (q.patrocinioTexto.isNotBlank() || q.patrocinioLogo.isNotEmpty()) rodape(canvas, cw, ch, s, q)
+        if (piscar) q.marcaGolo?.let { marcaDeAgua(canvas, cw, ch, s, q, it, emblema) }
     }
 
-    /** Rodapé do patrocinador: faixa por baixo de tudo, com o logótipo fixo à esquerda e o texto a rolar. */
+    /** Logótipo da equipa que marcou, com a mesma transparência durante os 2 segundos. */
+    private fun marcaDeAgua(canvas: Canvas, cw: Float, ch: Float, s: Float, q: Quadro, m: MarcaGolo, clube: Bitmap?) {
+        val logo = Logotipos.redondo(if (q.golo == 1) q.logoCasa else q.logoFora) ?: clube ?: return
+        val lado = (when (m.tamanho) { 0 -> 72f; 2 -> 128f; else -> 96f } * s)
+        val centro = m.posicao == 1
+        val esquerda = !centro && q.posicao == Posicao.CIMA_DIREITA
+        val x0 = when {
+            centro -> (cw - lado) / 2
+            esquerda -> 24f * s
+            else -> cw - lado - 24f * s
+        }
+        val y0 = if (centro) ch * 0.5f - lado * 0.6f else 24f * s
+        val alfa = (m.opacidade.coerceIn(0, 100) * 255 / 100)
+        desenho.alpha = alfa
+        retangulo.set(x0, y0, x0 + lado, y0 + lado)
+        canvas.drawBitmap(logo, null, retangulo, desenho)
+        gradiente.style = Paint.Style.STROKE
+        gradiente.strokeWidth = 3f * s
+        gradiente.shader = null
+        gradiente.color = Color.WHITE
+        gradiente.alpha = alfa
+        canvas.drawCircle(x0 + lado / 2, y0 + lado / 2, lado / 2 - 1.5f * s, gradiente)
+        desenho.alpha = 255
+        if (centro) {
+            texto.typeface = italico
+            texto.textSize = 30f * s
+            texto.textScaleX = 1f
+            texto.color = Color.WHITE
+            texto.alpha = alfa
+            texto.setShadowLayer(6f * s, 0f, 2f * s, Color.argb(200, 0, 0, 0))
+            canvas.drawText("GOLO!", cw / 2, y0 + lado + 36f * s, texto)
+            texto.clearShadowLayer()
+            texto.alpha = 255
+        }
+    }
+
+    /**
+     * Rodapé do patrocinador: o logótipo redondo fixo à esquerda e o texto a rolar para a esquerda.
+     * Tema 0: barra néon; tema 1: sem fundo, só o logótipo e o texto.
+     */
     private fun rodape(canvas: Canvas, cw: Float, ch: Float, s: Float, q: Quadro) {
-        val altura = 34f * s
-        val topoFaixa = ch - altura
-        var inicio = 0f
-        Logotipos.foto(q.patrocinioLogo)?.let { logo ->
-            val h = altura - 8f * s
-            val w = h * logo.width / logo.height
-            val x0 = if (q.patrocinioTexto.isBlank()) (cw - w) / 2 else 10f * s
-            retangulo.set(x0, topoFaixa + 4f * s, x0 + w, ch - 4f * s)
+        val neon = q.patrocinioTema == 0
+        val altura = 46f * s
+        val lado = if (neon) 12f * s else 8f * s
+        val fundo = if (neon) 10f * s else 6f * s
+        val topoFaixa = ch - altura - fundo
+        val baseFaixa = ch - fundo
+        val esquerda = lado
+        val direita = cw - lado
+        if (neon) {
+            caixa.color = Color.rgb(10, 8, 18)
+            caixa.setShadowLayer(10f * s, 0f, 3f * s, Color.argb(130, 255, 140, 30))
+            retangulo.set(esquerda, topoFaixa, direita, baseFaixa)
+            canvas.drawRoundRect(retangulo, 14f * s, 14f * s, caixa)
+            caixa.clearShadowLayer()
+            gradiente.style = Paint.Style.STROKE
+            gradiente.strokeWidth = 2f * s
+            gradiente.shader = android.graphics.LinearGradient(
+                esquerda, topoFaixa, direita, baseFaixa,
+                intArrayOf(Color.rgb(255, 154, 31), Color.rgb(255, 79, 160), Color.rgb(106, 92, 255)),
+                null, Shader.TileMode.CLAMP,
+            )
+            retangulo.set(esquerda + s, topoFaixa + s, direita - s, baseFaixa - s)
+            canvas.drawRoundRect(retangulo, 14f * s, 14f * s, gradiente)
+            gradiente.shader = null
+        }
+        var inicio = esquerda + 8f * s
+        Logotipos.redondo(q.patrocinioLogo)?.let { logo ->
+            val d = altura - 8f * s
+            val x0 = if (q.patrocinioTexto.isBlank()) (cw - d) / 2 else inicio
+            retangulo.set(x0, topoFaixa + 4f * s, x0 + d, baseFaixa - 4f * s)
             canvas.drawBitmap(logo, null, retangulo, desenho)
-            inicio = x0 + w + 12f * s
+            gradiente.style = Paint.Style.STROKE
+            gradiente.strokeWidth = 2f * s
+            gradiente.color = Color.WHITE
+            canvas.drawCircle(x0 + d / 2, topoFaixa + altura / 2, d / 2 - s, gradiente)
+            inicio = x0 + d + 12f * s
         }
         val mensagem = q.patrocinioTexto.trim()
         if (mensagem.isEmpty()) return
-        texto.typeface = negrito
-        texto.textSize = 16f * s
+        texto.typeface = italico
+        texto.textSize = 18f * s
         texto.textScaleX = 1f
         texto.textAlign = Paint.Align.LEFT
         texto.color = Color.WHITE
-        // Sem fundo: a sombra mantém o texto branco legível sobre qualquer imagem
+        // A sombra mantém o texto legível sobre qualquer imagem
         texto.setShadowLayer(3f * s, 0f, 1f * s, Color.argb(220, 0, 0, 0))
-        val unidade = "$mensagem        •        "
+        val unidade = "$mensagem        ★        "
         val passo = texto.measureText(unidade)
         if (passo > 0f) {
-            val velocidade = 70f * s // pontos por segundo
+            val fator = when (q.patrocinioVelocidade) { 0 -> 0.6f; 2 -> 1.6f; else -> 1f }
+            val velocidade = 70f * s * fator // pontos por segundo
             val deslocamento = (System.nanoTime() / 1_000_000_000.0 * velocidade % passo).toFloat()
             val m = texto.fontMetrics
-            val linha = ch - altura / 2 - (m.ascent + m.descent) / 2
+            val linha = topoFaixa + altura / 2 - (m.ascent + m.descent) / 2
             canvas.save()
-            canvas.clipRect(inicio, topoFaixa, cw, ch)
+            canvas.clipRect(inicio, topoFaixa, direita - 8f * s, baseFaixa)
             var x = inicio - deslocamento
             while (x < cw) {
                 canvas.drawText(unidade, x, linha, texto)

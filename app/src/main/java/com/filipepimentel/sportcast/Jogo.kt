@@ -61,7 +61,15 @@ data class Quadro(
     /** Última equipa a marcar (0 = ninguém, 1 = casa, 2 = fora) e quando (SystemClock.elapsedRealtime): o marcador pisca. */
     val golo: Int = 0,
     val goloEm: Long = 0L,
+    /** Rodapé do patrocinador: tema (0 néon, 1 transparente) e velocidade (0 lenta, 1 normal, 2 rápida). */
+    val patrocinioTema: Int = 0,
+    val patrocinioVelocidade: Int = 1,
+    /** Marca de água do golo (null = desligada). */
+    val marcaGolo: MarcaGolo? = null,
 )
+
+/** Posição (0 canto, 1 centro com "GOLO!"), tamanho (0 a 2) e opacidade em % da marca de água do golo. */
+data class MarcaGolo(val posicao: Int, val tamanho: Int, val opacidade: Int)
 
 /** Os jogadores de cada equipa, mostrados ao lado quando começa a gravação da 1.ª parte. */
 data class Apresentacao(val casa: List<Jogador>, val fora: List<Jogador>)

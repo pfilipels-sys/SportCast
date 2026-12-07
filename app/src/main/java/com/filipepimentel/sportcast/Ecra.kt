@@ -51,9 +51,17 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
     private val escondiveis = mutableListOf<View>()
 
     val botaoGravar = contexto.botaoRedondo("REC", "gravar", VERMELHO) { acoes.gravar() }.apply { textSize = 13f }
-    val botaoSom = contexto.botao("🎤", "som") { acoes.som() }
-    /** ⚙ no canto; fica verde enquanto há um comando remoto ligado. */
-    val botaoOpcoes = contexto.botao("⚙", "opcoes") { acoes.opcoes() }
+    val botaoSom = contexto.botao("🎤", "som") { acoes.som() }.apply { quadrado(); pintarNeon() }
+    /** Hexágono no canto; fica verde enquanto há um comando remoto ligado. */
+    val botaoOpcoes = contexto.botao("", "opcoes") { acoes.opcoes() }.apply {
+        quadrado()
+        pintarNeon()
+        contentDescription = "Opções"
+        contexto.getDrawable(R.drawable.ic_opcoes)?.let {
+            it.setBounds(0, 0, contexto.dp(32), contexto.dp(32))
+            setCompoundDrawablesRelative(it, null, null, null)
+        }
+    }
     /** Marca de água com o zoom: só existe no ecrã, o marcador gravado não a desenha. */
     val textoZoom = TextView(contexto).apply {
         tag = "zoom"
@@ -75,12 +83,15 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
         textoZoom.removeCallbacks(esconderZoom)
         textoZoom.postDelayed(esconderZoom, 1200)
     }
-    val botaoParte = contexto.botao("", "parte") { acoes.parte() }
-    val botaoDestaque = contexto.botao("⭐ DESTAQUE", "destaque", AMARELO) { acoes.destaque() }
-    val botaoDestaques = contexto.botao("", "destaques") { acoes.verDestaques() }
+    val botaoParte = contexto.botao("", "parte") { acoes.parte() }.apply { pintarNeon(); estiloNeon() }
+    val botaoDestaque = contexto.botao("★ DESTAQUE", "destaque", AMARELO) { acoes.destaque() }.apply {
+        pintarNeon(ouro = true)
+        estiloNeon()
+    }
+    val botaoDestaques = contexto.botao("", "destaques") { acoes.verDestaques() }.apply { pintarNeon(); estiloNeon() }
     val botaoTempo = contexto.botaoRedondo("▶", "tempo", VERDE) { acoes.tempo() }.apply { textSize = 24f }
     /** Menu de desportos: mostra o ícone e o nome do desporto em curso. */
-    val botaoDesporto = contexto.botao("", "desporto") { acoes.desportos() }
+    val botaoDesporto = contexto.botao("", "desporto") { acoes.desportos() }.apply { quadrado(); pintarNeon() }
     private val botaoServico = contexto.botao("🎾 SERVIÇO", "servico") { acoes.servico() }
     private val botaoReiniciar = contexto.botao("↺", "reiniciar") { acoes.reiniciarTempo() }
     private var desporto = Desporto.ANDEBOL
@@ -123,12 +134,15 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
             insets
         }
 
-        // Em cima, à direita: duas filas, para não tapar o marcador
-        val topo = contexto.coluna(
-            Gravity.END,
-            contexto.linha(botaoDesporto, botaoSom, botaoOpcoes),
-            contexto.linha(botaoParte, botaoDestaques, botaoDestaque),
-        )
+        // Em cima, à direita: três botões em coluna (⚙ primeiro) e, à esquerda deles, a linha da parte e dos destaques
+        val colunaTopo = contexto.coluna(Gravity.END, botaoOpcoes, botaoDesporto, botaoSom)
+        val linhaTopo = contexto.linha(botaoParte, botaoDestaques, botaoDestaque)
+        val topo = LinearLayout(contexto).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.TOP
+            addView(linhaTopo, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+            addView(colunaTopo, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+        }
         comandos.addView(topo, no(Gravity.TOP or Gravity.END))
         comandos.addView(textoZoom, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
 
@@ -219,13 +233,13 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
         botaoParte.visibility = ver(!novo.porSets)
         botaoServico.visibility = ver(novo.placar == TipoPlacar.TENIS)
         // A imagem do desporto no lugar do emoji; ao alto só a imagem, para poupar espaço
-        botaoDesporto.text = if (deitado) novo.titulo else ""
+        botaoDesporto.text = ""
         botaoDesporto.contentDescription = novo.titulo
         contexto.getDrawable(EcraDesportos.icone(novo))?.let {
-            it.setBounds(0, 0, contexto.dp(28), contexto.dp(28))
+            it.setBounds(0, 0, contexto.dp(38), contexto.dp(38))
             botaoDesporto.setCompoundDrawablesRelative(it, null, null, null)
         }
-        botaoDesporto.compoundDrawablePadding = if (deitado) contexto.dp(8) else 0
+        botaoDesporto.compoundDrawablePadding = 0
         aplicarVisibilidade()
     }
 
@@ -254,7 +268,10 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
      * fica como está. Chama-se depois de os pintar, porque pintar cria um fundo novo.
      */
     fun suavizar(transparencia: Int, vista: View = comandos) {
-        vista.background?.alpha = ((100 - transparencia.coerceIn(0, 100)) * 255 / 100.0).toInt()
+        val fundo = vista.background
+        val alfa = ((100 - transparencia.coerceIn(0, 100)) * 255 / 100.0).toInt()
+        // Nos botões néon só o miolo fica transparente; o contorno mantém-se
+        if (fundo is android.graphics.drawable.LayerDrawable) fundo.getDrawable(1).alpha = alfa else fundo?.alpha = alfa
         if (vista is ViewGroup) for (i in 0 until vista.childCount) suavizar(transparencia, vista.getChildAt(i))
     }
 
@@ -287,4 +304,11 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
             }
         }
     }
+}
+
+/** Letra itálica e mais larga dos botões do topo, como no logótipo. */
+private fun TextView.estiloNeon() {
+    typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT_BOLD, android.graphics.Typeface.BOLD_ITALIC)
+    setPadding(context.dp(12), 0, context.dp(12), 0)
+    minHeight = context.dp(56)
 }

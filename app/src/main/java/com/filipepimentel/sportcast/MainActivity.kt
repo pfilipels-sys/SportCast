@@ -1082,7 +1082,7 @@ class MainActivity : ComponentActivity(), Acoes {
                 goloEm = SystemClock.elapsedRealtime()
             }
         }
-        sobreposicao.quadro = base.copy(golo = golo, goloEm = goloEm, apresentacao = apresentacao, patrocinioTexto = definicoes.patrocinioTexto, patrocinioLogo = definicoes.patrocinioLogo, tema = definicoes.tema)
+        sobreposicao.quadro = base.copy(golo = golo, goloEm = goloEm, apresentacao = apresentacao, patrocinioTexto = definicoes.patrocinioTexto, patrocinioLogo = definicoes.patrocinioLogo, tema = definicoes.tema, patrocinioTema = definicoes.patrocinioTema, patrocinioVelocidade = definicoes.patrocinioVelocidade, marcaGolo = if (definicoes.marcaGolo) MarcaGolo(definicoes.marcaGoloPosicao, definicoes.marcaGoloTamanho, definicoes.marcaGoloOpacidade) else null)
         val e = ecra
         e.apresentar(apresentacao != null)
         e.botaoTempo.text = if (jogo.aContar) "⏸" else "▶"
@@ -1102,27 +1102,24 @@ class MainActivity : ComponentActivity(), Acoes {
         e.botaoGravar.alpha = if (pronta) 1f else 0.5f
         e.botaoSom.visibility =
             if (temPermissao(Manifest.permission.RECORD_AUDIO)) View.VISIBLE else View.GONE
-        e.botaoSom.text = when {
-            !gravador.semSom -> "🎤"
-            e.deitado -> "🔇 SEM SOM"
-            else -> "🔇"
-        }
-        e.botaoSom.pintar(if (gravador.semSom) VERMELHO else ESCURO)
+        e.botaoSom.text = if (gravador.semSom) "🔇" else "🎤"
+        e.botaoSom.contentDescription = if (gravador.semSom) "Sem som" else "Microfone"
+        e.botaoSom.pintarNeon(if (gravador.semSom) VERMELHO else FUNDO_NEON)
         e.textoZoom.text = textoDeZoom(zoom)
 
         val aDecorrer = destaqueADecorrer()
         e.botaoDestaque.visibility = if (definicoes.destaques) View.VISIBLE else View.GONE
         e.botaoDestaque.text = if (aDecorrer) {
             val falta = marcas.last().instanteMs + Marca.DEPOIS - gravador.decorridoMs
-            "⭐ A gravar ${(falta + 999) / 1000}s"
+            "★ A gravar ${(falta + 999) / 1000}s"
         } else {
-            "⭐ DESTAQUE"
+            "★ DESTAQUE"
         }
         e.botaoDestaque.alpha = if (gravador.aGravar && !aDecorrer) 1f else 0.65f
         val quantos = destaquesGuardados + marcas.size
-        e.botaoDestaques.text = "🎞 $quantos"
+        e.botaoDestaques.text = "★ $quantos"
         e.botaoDestaques.visibility = if (definicoes.destaques || quantos > 0) View.VISIBLE else View.GONE
-        e.botaoOpcoes.pintar(if (comando.ligados > 0) VERDE else ESCURO)
+        e.botaoOpcoes.pintarNeon(if (comando.ligados > 0) VERDE else FUNDO_NEON)
 
         for ((botao, equipa) in listOf(e.golosCasa to jogo.casa, e.golosFora to jogo.fora)) {
             botao.text = "${e.textoDePontuar()}\n${equipa.nome}"

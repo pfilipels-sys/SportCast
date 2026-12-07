@@ -11,11 +11,42 @@
         <item name="android:backgroundDimAmount">0.15</item>
         <item name="android:windowAnimationStyle">@style/SportCast.Animacao</item>
         <item name="android:alertDialogTheme">@style/SportCast.Dialogo</item>
+        <item name="android:buttonBarStyle">@style/SportCast.BarraBotoes</item>
+        <item name="android:buttonBarButtonStyle">@style/SportCast.BotaoCaixa</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/SportCast.BotaoCaixa</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/SportCast.BotaoCaixa</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/SportCast.BotaoPrincipal</item>
         <item name="android:colorAccent">#FFFF7A1A</item>
         <item name="android:colorControlActivated">#FFFF7A1A</item>
         <item name="android:colorControlNormal">#FF8A94AD</item>
         <item name="android:textColorPrimary">#FFF4F6FB</item>
         <item name="android:textColorSecondary">#FF8A94AD</item>
         <item name="android:textColorHint">#FF5B6580</item>
+    </style>
+
+    <!-- Barra de baixo das janelas: fundo quase opaco e cada botão numa caixa -->
+    <style name="SportCast.BarraBotoes" parent="android:Widget.Material.ButtonBar">
+        <item name="android:background">@drawable/barra_botoes_fundo</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+
+    <style name="SportCast.BotaoCaixa" parent="android:Widget.Material.Button.Borderless">
+        <item name="android:background">@drawable/botao_caixa</item>
+        <item name="android:textColor">#FFFF9A4A</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
+    </style>
+
+    <style name="SportCast.BotaoPrincipal" parent="SportCast.BotaoCaixa">
+        <item name="android:background">@drawable/botao_caixa_principal</item>
+        <item name="android:textColor">#FF1A0D00</item>
     </style>
 </resources>

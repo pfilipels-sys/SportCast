@@ -17,6 +17,12 @@ data class Definicoes(
     var patrocinioTexto: String = "",
     var patrocinioLogo: String = "",
     var tema: Int = 0,
+    var patrocinioTema: Int = 0,
+    var patrocinioVelocidade: Int = 1,
+    var marcaGolo: Boolean = false,
+    var marcaGoloPosicao: Int = 0,
+    var marcaGoloTamanho: Int = 1,
+    var marcaGoloOpacidade: Int = 85,
 )
 
 /** Guarda o jogo e as opções no telemóvel. */
@@ -53,6 +59,12 @@ class Memoria(contexto: Context) {
         e.putInt("transparencia-botoes", definicoes.transparenciaBotoes)
         e.putString("patrocinio-texto", definicoes.patrocinioTexto)
         e.putString("patrocinio-logo", definicoes.patrocinioLogo)
+        e.putInt("patrocinio-tema", definicoes.patrocinioTema)
+        e.putInt("patrocinio-velocidade", definicoes.patrocinioVelocidade)
+        e.putBoolean("marca-golo", definicoes.marcaGolo)
+        e.putInt("marca-golo-posicao", definicoes.marcaGoloPosicao)
+        e.putInt("marca-golo-tamanho", definicoes.marcaGoloTamanho)
+        e.putInt("marca-golo-opacidade", definicoes.marcaGoloOpacidade)
         e.apply()
     }
 
@@ -91,6 +103,12 @@ class Memoria(contexto: Context) {
             transparenciaBotoes = dados.getInt("transparencia-botoes", TRANSPARENCIA_DOS_BOTOES).coerceIn(0, 100),
             patrocinioTexto = dados.getString("patrocinio-texto", "").orEmpty(),
             patrocinioLogo = dados.getString("patrocinio-logo", "").orEmpty(),
+            patrocinioTema = dados.getInt("patrocinio-tema", 0).coerceIn(0, 1),
+            patrocinioVelocidade = dados.getInt("patrocinio-velocidade", 1).coerceIn(0, 2),
+            marcaGolo = dados.getBoolean("marca-golo", false),
+            marcaGoloPosicao = dados.getInt("marca-golo-posicao", 0).coerceIn(0, 1),
+            marcaGoloTamanho = dados.getInt("marca-golo-tamanho", 1).coerceIn(0, 2),
+            marcaGoloOpacidade = dados.getInt("marca-golo-opacidade", 85).coerceIn(30, 100),
         )
     }
 }

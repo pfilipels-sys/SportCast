@@ -6,6 +6,7 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
@@ -18,6 +19,7 @@ import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
+import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Cores e peças de ecrã usadas em toda a aplicação. */
@@ -49,6 +51,37 @@ fun View.pintar(cor: Int, raio: Int = 10) {
         cornerRadius = context.dp(raio).toFloat()
         setStroke(context.dp(1), 0x24FFFFFF)
     }
+}
+
+
+/** Botões do topo no estilo do ícone da app: preto com contorno néon laranja, rosa e roxo. */
+const val FUNDO_NEON = 0xFF0A0812.toInt()
+
+fun View.pintarNeon(fundo: Int = FUNDO_NEON, ouro: Boolean = false, raio: Int = 14) {
+    val r = context.dp(raio).toFloat()
+    val borda = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        if (ouro) intArrayOf(0xFFFFF3A0.toInt(), 0xFFFF8A00.toInt())
+        else intArrayOf(0xFFFF9A1F.toInt(), 0xFFFF4FA0.toInt(), 0xFF6A5CFF.toInt()),
+    ).apply { cornerRadius = r }
+    val miolo = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        if (ouro) intArrayOf(0xFFFFD23A.toInt(), 0xFFFF8A00.toInt()) else intArrayOf(fundo, fundo),
+    ).apply { cornerRadius = max(0f, r - context.dp(2)) }
+    val d = context.dp(2)
+    background = LayerDrawable(arrayOf(borda, miolo)).apply { setLayerInset(1, d, d, d, d) }
+    (this as? TextView)?.setTextColor(if (ouro) 0xFF1A0E00.toInt() else Color.WHITE)
+}
+
+/** Botão quadrado do topo (56 dp), só com um símbolo ou uma imagem. */
+fun TextView.quadrado() {
+    minWidth = context.dp(56)
+    minHeight = context.dp(56)
+    width = context.dp(56)
+    height = context.dp(56)
+    setPadding(0, 0, 0, 0)
+    includeFontPadding = false
+    textSize = 22f
 }
 
 /** Fundo redondo (círculo), para os botões de gravar e iniciar. */

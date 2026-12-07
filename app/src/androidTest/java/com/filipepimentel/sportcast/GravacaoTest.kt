@@ -329,7 +329,7 @@ class GravacaoTest {
         gravar(3)
         captura("a-gravar")
         tocar("som")
-        assertTrue(texto("som").contains("SEM SOM"))
+        assertTrue(texto("som").contains("🔇"))
         SystemClock.sleep(2_000)
         tocar("som")
         pararEEsperar()
@@ -604,7 +604,7 @@ class GravacaoTest {
         esperar("o destaque a decorrer") { texto("destaque").contains("A gravar") }
         tocar("destaque") // um de cada vez
         captura("destaque-a-decorrer")
-        esperar("acabar o primeiro destaque", 90_000) { texto("destaque") == "⭐ DESTAQUE" }
+        esperar("acabar o primeiro destaque", 90_000) { texto("destaque") == "★ DESTAQUE" }
         SystemClock.sleep(5_000)
         val segundo = agora()
         tocar("destaque")
@@ -636,14 +636,14 @@ class GravacaoTest {
         assertTrue(relatorio, duracoes.any { it in (esperado - 5_000)..(esperado + 3_000) })
         assertTrue(relatorio, duracoes.all { it <= maximo.coerceAtLeast(esperado + 3_000) })
         assertTrue(relatorio, duracoes.all { it >= minOf(minimo, esperado - 5_000) })
-        esperar("contar os destaques") { texto("destaques") == "🎞 2" }
+        esperar("contar os destaques") { texto("destaques") == "★ 2" }
         tocar("destaques")
         captura("lista-destaques")
         noDialogo("apagar-destaque-0").perform(scrollTo(), click())
         confirmar("Apagar destaque?")
         SystemClock.sleep(800)
         botaoDoDialogo(android.R.id.button2)
-        esperar("apagar um destaque") { texto("destaques") == "🎞 1" }
+        esperar("apagar um destaque") { texto("destaques") == "★ 1" }
         cenario.close()
     }
 

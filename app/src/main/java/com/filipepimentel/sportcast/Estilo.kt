@@ -244,6 +244,13 @@ fun android.app.Dialog.mostrarFolha() {
         w.attributes = w.attributes.apply { y = context.dp(12) }
     }
     show()
+    // Com o ecrã deitado a janela pode ficar mais alta que o ecrã e a barra de baixo corta-se:
+    // limita a altura e deixa o conteúdo a rolar
+    window?.decorView?.post {
+        val limite = (context.resources.displayMetrics.heightPixels * 0.9f).toInt()
+        val w = window ?: return@post
+        if (w.decorView.height > limite) w.setLayout(w.decorView.width, limite)
+    }
 }
 
 fun AlertDialog.Builder.mostrarFolha(): AlertDialog = create().also { it.mostrarFolha() }

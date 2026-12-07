@@ -11,22 +11,22 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class MarcadorTest {
-    private fun desenhar(texto: String, logo: String = ""): Bitmap {
+    private fun desenhar(texto: String, logo: String = "", tema: Int = 0): Bitmap {
         val b = Bitmap.createBitmap(1280, 720, Bitmap.Config.ARGB_8888)
-        Marcador().desenhar(Canvas(b), 1280, 720, Jogo().quadro().copy(patrocinioTexto = texto, patrocinioLogo = logo))
+        Marcador().desenhar(Canvas(b), 1280, 720, Jogo().quadro().copy(patrocinioTexto = texto, patrocinioLogo = logo, patrocinioTema = tema))
         return b
     }
 
     private fun pintadoNaFaixa(b: Bitmap) =
-        (0 until b.width).any { x -> (692 until 716).any { y -> Color.alpha(b.getPixel(x, y)) > 150 } }
+        (0 until b.width).any { x -> (650 until 705).any { y -> Color.alpha(b.getPixel(x, y)) > 150 } }
 
     @Test
     fun rodapeDoPatrocinadorEscreveTextoBrancoSemFundo() {
-        val b = desenhar("Patrocinador Exemplo")
+        val b = desenhar("Patrocinador Exemplo", tema = 1)
         assertTrue(pintadoNaFaixa(b))
         // Sem fundo escuro: o canto da faixa continua transparente
         assertEquals(0, Color.alpha(b.getPixel(1275, 718)))
-        assertTrue(!pintadoNaFaixa(desenhar("")))
+        assertTrue(!pintadoNaFaixa(desenhar("", tema = 1)))
     }
 
     @Test
@@ -36,7 +36,7 @@ class MarcadorTest {
         val logo = "data:image/png;base64," + android.util.Base64.encodeToString(bytes.toByteArray(), android.util.Base64.NO_WRAP)
         val b = desenhar("", logo)
         // Sem texto, o logótipo fica ao centro da faixa
-        val p = b.getPixel(640, 700)
+        val p = b.getPixel(640, 674)
         assertTrue(Color.red(p) > 200 && Color.green(p) < 60)
     }
 }

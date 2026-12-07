@@ -50,6 +50,7 @@ class LoginActivity : Activity() {
     }
 
     override fun onDestroy() {
+        fundo?.parar()
         trabalho.shutdown()
         super.onDestroy()
     }
@@ -72,11 +73,6 @@ class LoginActivity : Activity() {
     }
 
     private var fundo: FundoVideo? = null
-
-    override fun onDestroy() {
-        fundo?.parar()
-        super.onDestroy()
-    }
 
     private fun desenhar() {
         val criar = !Conta.existe(this)

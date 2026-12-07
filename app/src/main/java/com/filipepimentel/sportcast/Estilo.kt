@@ -245,7 +245,6 @@ fun android.app.Dialog.mostrarFolha() {
     }
     show()
 }
-}
 
 fun AlertDialog.Builder.mostrarFolha(): AlertDialog = create().also { it.mostrarFolha() }
 

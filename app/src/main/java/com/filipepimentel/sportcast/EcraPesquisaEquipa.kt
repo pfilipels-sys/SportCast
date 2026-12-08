@@ -70,14 +70,13 @@ class EcraPesquisaEquipa(
                 addView(estado)
                 addView(web, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
             })
-            ocuparEcra()
             window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             setOnDismissListener {
                 web.stopLoading()
                 web.destroy()
                 vista = null
             }
-            mostrarFolha()
+            mostrarEcraTodo()
         }
     }
 

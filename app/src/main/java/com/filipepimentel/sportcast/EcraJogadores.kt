@@ -94,7 +94,6 @@ class EcraJogadores(
                 addView(cabecalho)
                 addView(ScrollView(contexto).apply { addView(corpo) }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
             })
-            ocuparEcra()
             window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             setOnCancelListener { fechar() }
             setOnKeyListener { _, tecla, evento ->
@@ -106,7 +105,7 @@ class EcraJogadores(
                 }
             }
             setOnDismissListener { aoFechar() }
-            mostrarFolha()
+            mostrarEcraTodo()
         }
         desenhar()
     }

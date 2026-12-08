@@ -72,7 +72,7 @@ class EcraDesportos(
             .setView(ScrollView(contexto).apply { addView(pagina) })
             .setNegativeButton("Cancelar", null)
             .setOnDismissListener { aoFechar() }
-            .mostrarFolha()
+            .mostrarEcraTodo()
     }
 
     private fun cartao(contexto: android.content.Context, d: Desporto, aoTocar: () -> Unit): FrameLayout {

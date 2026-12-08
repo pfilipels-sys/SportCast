@@ -85,6 +85,6 @@ class EcraComando(
                 estado = null
                 aoFechar()
             }
-            .mostrarFolha()
+            .mostrarEcraTodo()
     }
 }

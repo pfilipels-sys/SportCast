@@ -117,7 +117,7 @@ class EcraEquipas(
         // Mesmo aspeto das outras janelas: título, caixas de cantos arredondados e botão em baixo
         val altura = (atividade.resources.displayMetrics.heightPixels * 0.62f).toInt()
         val conteudo = FrameLayout(contexto).apply {
-            addView(corpo, FrameLayout.LayoutParams(MATCH_PARENT, if (deitado) altura else WRAP_CONTENT))
+            addView(corpo, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         }
         janela = android.app.AlertDialog.Builder(contexto)
             .setCustomTitle(contexto.cabecalho(R.drawable.menu_equipas, "Equipas"))
@@ -126,8 +126,7 @@ class EcraEquipas(
             .setOnDismissListener { aoFechar() }
             .create().apply {
                 window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-                mostrarFolha()
-                window?.setLayout(MATCH_PARENT, WRAP_CONTENT)
+                mostrarEcraTodo()
                 getButton(android.app.AlertDialog.BUTTON_NEGATIVE).tag = "equipas-fechar"
             }
         limparFormulario()

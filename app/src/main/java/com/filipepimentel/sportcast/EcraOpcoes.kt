@@ -253,7 +253,7 @@ class EcraOpcoes(
                             })
                         })
                         .setNegativeButton("Fechar", null)
-                        .mostrarFolha()
+                        .mostrarEcraTodo()
                 }, contexto.margens())
             }
         }

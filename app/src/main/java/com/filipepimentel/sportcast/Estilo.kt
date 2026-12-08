@@ -352,15 +352,32 @@ fun android.app.Dialog.ecraTodo() {
     Folhas.ecraTodo.add(this)
     window?.let { w ->
         w.setGravity(Gravity.TOP)
-        w.attributes = w.attributes.apply { y = 0 }
+        w.attributes = w.attributes.apply {
+            y = 0
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
         w.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0xFF0B1020.toInt()))
         w.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
+        // O conteúdo não fica por baixo da câmara/entalhe nem da barra de estado (era o recorte no topo)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(w.decorView) { v, insets ->
+            val b = insets.getInsets(
+                androidx.core.view.WindowInsetsCompat.Type.systemBars() or
+                    androidx.core.view.WindowInsetsCompat.Type.displayCutout(),
+            )
+            v.setPadding(b.left, b.top, b.right, b.bottom)
+            insets
+        }
+        w.decorView.requestApplyInsets()
     }
 }
 
 /** Mostra a janela já a ocupar o ecrã todo. */
-fun AlertDialog.Builder.mostrarEcraTodo(): AlertDialog = create().also {
-    Folhas.ecraTodo.add(it)
-    it.mostrarFolha()
-    it.ecraTodo()
+fun android.app.Dialog.mostrarEcraTodo() {
+    Folhas.ecraTodo.add(this)
+    mostrarFolha()
+    ecraTodo()
 }
+
+fun AlertDialog.Builder.mostrarEcraTodo(): AlertDialog = create().also { it.mostrarEcraTodo() }

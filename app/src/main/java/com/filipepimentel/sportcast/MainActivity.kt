@@ -636,7 +636,7 @@ class MainActivity : ComponentActivity(), Acoes {
             }
             .setNegativeButton("Fechar", null)
             .setOnDismissListener { ecraInteiro() }
-            .mostrarFolha()
+            .mostrarEcraTodo()
     }
 
     private fun semCamara() {
@@ -783,7 +783,7 @@ class MainActivity : ComponentActivity(), Acoes {
             }
             .setNegativeButton("Cancelar", null)
             .setOnDismissListener { ecraInteiro() }
-            .mostrarFolha()
+            .mostrarEcraTodo()
     }
 
     /** Pedido do comando remoto: o tipo já vem escolhido no comando (sem tipo fica "Destaque"). */

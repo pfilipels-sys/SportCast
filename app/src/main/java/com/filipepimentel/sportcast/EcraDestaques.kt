@@ -32,7 +32,7 @@ class EcraDestaques(
             .setView(ScrollView(contexto).apply { addView(conteudo) })
             .setNegativeButton("Fechar", null)
             .setOnDismissListener { aoFechar() }
-            .mostrarFolha()
+            .mostrarEcraTodo()
     }
 
     private fun desenhar() {

@@ -933,8 +933,11 @@ class MainActivity : ComponentActivity(), Acoes {
     override fun golo(lado: Lado, diferenca: Int) {
         // Sem cronómetro (voleibol, ténis) o jogo começa no primeiro ponto: os jogadores saem do ecrã
         if (!jogo.desporto.temRelogio && diferenca > 0) apresentacao = null
+        // Retirar um golo/ponto não leva marca de água
+        semFesta = diferenca < 0
         jogo.golo(lado, diferenca)
         mudou()
+        semFesta = false
     }
 
     override fun faltas(lado: Lado, diferenca: Int) {
@@ -1053,6 +1056,7 @@ class MainActivity : ComponentActivity(), Acoes {
     private var placarAnterior: String? = null
     private var golo = 0
     private var goloEm = 0L
+    private var semFesta = false
 
     private fun atualizar() {
         val base = jogo.quadro()
@@ -1064,7 +1068,7 @@ class MainActivity : ComponentActivity(), Acoes {
             val antes = anterior.substringAfter('|').split("|")
             val casaMudou = antes.getOrNull(0) != base.colunasCasa.toString()
             // Um novo jogo volta a zeros: aí não há nada a festejar
-            if ((if (casaMudou) base.colunasCasa else base.colunasFora).any { it != "0" }) {
+            if (!semFesta && (if (casaMudou) base.colunasCasa else base.colunasFora).any { it != "0" }) {
                 golo = if (casaMudou) 1 else 2
                 goloEm = SystemClock.elapsedRealtime()
             }

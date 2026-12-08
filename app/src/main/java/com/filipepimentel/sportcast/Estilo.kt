@@ -26,7 +26,7 @@ import kotlin.math.roundToInt
 
 const val FUNDO = 0xFF0B1020.toInt()
 const val SUPERFICIE = 0xFF141B2D.toInt()
-const val SUPERFICIE2 = 0x991C2540.toInt()
+const val SUPERFICIE2 = 0xFF1C2540.toInt()
 const val ACENTO = 0xFFFF7A1A.toInt()
 const val TEXTO_SUAVE = 0xFF8A94AD.toInt()
 /** Vidro: botões translúcidos sobre a imagem da câmara. */
@@ -358,7 +358,7 @@ fun android.app.Dialog.ecraTodo() {
                 layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
         }
-        w.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0xFF0B1020.toInt()))
+        w.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0x9E141B2D.toInt()))
         w.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
         // O conteúdo não fica por baixo da câmara/entalhe nem da barra de estado (era o recorte no topo)
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(w.decorView) { v, insets ->

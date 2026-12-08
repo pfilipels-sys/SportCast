@@ -181,13 +181,20 @@ object Folhas {
         for (d in abertas.toList()) {
             if (!d.isShowing) continue
             val w = d.window ?: continue
+            if (!w.decorView.isAttachedToWindow) continue
+            runCatching { reajustarUma(d, w) }
+        }
+    }
+
+    private fun reajustarUma(d: android.app.Dialog, w: android.view.Window) {
+        run {
             if (d in ocupamEcra) {
                 d.ocuparEcra()
             } else {
                 w.setLayout(w.attributes.width.takeIf { it == android.view.ViewGroup.LayoutParams.MATCH_PARENT }
                     ?: android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
             }
-            w.decorView.post { d.limitarAltura() }
+            w.decorView.post { runCatching { d.limitarAltura() } }
         }
     }
 }

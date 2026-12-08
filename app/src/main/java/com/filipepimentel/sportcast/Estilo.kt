@@ -172,6 +172,8 @@ fun android.app.Dialog.ocuparEcra() {
 /** Janelas abertas: ao rodar o telemóvel voltam a ser dimensionadas para o novo ecrã. */
 object Folhas {
     private val abertas = java.util.Collections.newSetFromMap(java.util.WeakHashMap<android.app.Dialog, Boolean>())
+    val ecraTodo: MutableSet<android.app.Dialog> =
+        java.util.Collections.newSetFromMap(java.util.WeakHashMap<android.app.Dialog, Boolean>())
     val ocupamEcra: MutableSet<android.app.Dialog> =
         java.util.Collections.newSetFromMap(java.util.WeakHashMap<android.app.Dialog, Boolean>())
 
@@ -188,7 +190,9 @@ object Folhas {
 
     private fun reajustarUma(d: android.app.Dialog, w: android.view.Window) {
         run {
-            if (d in ocupamEcra) {
+            if (d in ecraTodo) {
+                d.ecraTodo()
+            } else if (d in ocupamEcra) {
                 d.ocuparEcra()
             } else {
                 w.setLayout(w.attributes.width.takeIf { it == android.view.ViewGroup.LayoutParams.MATCH_PARENT }
@@ -200,6 +204,7 @@ object Folhas {
 }
 
 private fun android.app.Dialog.limitarAltura() {
+    if (this in Folhas.ecraTodo) return
     val limite = (context.resources.displayMetrics.heightPixels * 0.9f).toInt()
     val w = window ?: return
     if (w.decorView.height > limite) w.setLayout(w.decorView.width, limite)
@@ -298,6 +303,7 @@ fun android.app.Dialog.mostrarFolha() {
     // Com o ecrã deitado a janela fica tão alta como o ecrã e a barra de baixo corta-se:
     // deixa uma folga e o conteúdo rola
     window?.decorView?.post {
+        if (this in Folhas.ecraTodo) return@post
         val limite = (context.resources.displayMetrics.heightPixels * 0.9f).toInt()
         val w = window ?: return@post
         if (w.decorView.height > limite) w.setLayout(w.decorView.width, limite)
@@ -336,4 +342,22 @@ fun Context.cabecalho(icone: Int, texto: String) = LinearLayout(this).apply {
         textSize = 20f
         setTextColor(0xFFF4F6FB.toInt())
     })
+}
+
+/** A janela ocupa o ecrã todo, com fundo opaco, para nada do ecrã de gravação aparecer por trás. */
+fun android.app.Dialog.ecraTodo() {
+    Folhas.ecraTodo.add(this)
+    window?.let { w ->
+        w.setGravity(Gravity.TOP)
+        w.attributes = w.attributes.apply { y = 0 }
+        w.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0xFF0B1020.toInt()))
+        w.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+}
+
+/** Mostra a janela já a ocupar o ecrã todo. */
+fun AlertDialog.Builder.mostrarEcraTodo(): AlertDialog = create().also {
+    Folhas.ecraTodo.add(it)
+    it.mostrarFolha()
+    it.ecraTodo()
 }

@@ -413,6 +413,6 @@ class EcraOpcoes(
             .setNegativeButton("Cancelar", null)
             .setNeutralButton("‹ Definições") { _, _ -> aoVoltar() }
             .setOnDismissListener { aoFechar() }
-            .mostrarFolha()
+            .mostrarEcraTodo()
     }
 }

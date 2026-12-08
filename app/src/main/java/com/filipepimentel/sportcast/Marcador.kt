@@ -147,8 +147,8 @@ class Marcador(private val emblema: Bitmap? = null) {
         val aoAlto = ch > cw
         val deBaixo = if (aoAlto) max(px(112), ch * 0.24f) else px(112)
         // Com a imagem a encher um ecrã comprido, o topo dela fica atrás das duas filas de botões
-        val folgaEmCima = if (ch >= cw * 1.9f) 0.20f else 0.14f
-        val deCima = if (aoAlto) max(px(58), ch * folgaEmCima) else px(58)
+        val folgaEmCima = if (ch >= cw * 1.9f) 0.16f else 0.10f
+        val deCima = if (aoAlto) max(px(40), ch * folgaEmCima) else px(40)
         var y = if (q.posicao.emBaixo) ch - alturaPlaca - deBaixo else deCima
         x = max(8f, x)
         y = max(8f, min(ch - alturaPlaca - px(8), y))
@@ -435,8 +435,8 @@ class Marcador(private val emblema: Bitmap? = null) {
             Posicao.CIMA_DIREITA -> cw - largura - margem
         })
         val deBaixo = if (aoAlto) max(px(112), ch * 0.24f) else px(112)
-        val folgaEmCima = if (ch >= cw * 1.9f) 0.20f else 0.14f
-        val deCima = if (aoAlto) max(px(58), ch * folgaEmCima) else px(58)
+        val folgaEmCima = if (ch >= cw * 1.9f) 0.16f else 0.10f
+        val deCima = if (aoAlto) max(px(40), ch * folgaEmCima) else px(40)
         val y0 = max(8f, min(ch - altura - px(8), if (q.posicao.emBaixo) ch - altura - deBaixo else deCima))
         val raio = altura / 2
         val neon = estilo == TemaMarcador.ESTILO_NEON
@@ -543,13 +543,15 @@ class Marcador(private val emblema: Bitmap? = null) {
         val logo = Logotipos.redondo(if (q.golo == 1) q.logoCasa else q.logoFora) ?: clube ?: return
         val lado = (when (m.tamanho) { 0 -> 72f; 2 -> 128f; else -> 96f } * s)
         val centro = m.posicao == 1
-        val esquerda = !centro && q.posicao == Posicao.CIMA_DIREITA
+        // Canto inferior do lado da equipa que marcou (casa à esquerda, fora à direita), acima do rodapé
+        val esquerda = q.golo == 1
+        val sobe = if (q.patrocinioTexto.isNotBlank() || q.patrocinioLogo.isNotEmpty()) 74f * s else 28f * s
         val x0 = when {
             centro -> (cw - lado) / 2
             esquerda -> 24f * s
             else -> cw - lado - 24f * s
         }
-        val y0 = if (centro) ch * 0.5f - lado * 0.6f else 24f * s
+        val y0 = if (centro) ch * 0.5f - lado * 0.6f else ch - lado - sobe
         val alfa = (m.opacidade.coerceIn(0, 100) * 255 / 100)
         desenho.alpha = alfa
         retangulo.set(x0, y0, x0 + lado, y0 + lado)

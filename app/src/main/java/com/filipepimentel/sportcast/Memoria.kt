@@ -51,6 +51,7 @@ class Memoria(contexto: Context) {
         e.putInt("segundos", jogo.segundos)
         e.putString("posicao", jogo.posicao.name)
         e.putBoolean("emblema", jogo.mostrarEmblema)
+        e.putBoolean("treino-descer", jogo.treinoDescer)
         e.putString("qualidade", definicoes.qualidade)
         e.putString("proporcao", definicoes.proporcao.name)
         e.putBoolean("destaques", definicoes.destaques)
@@ -93,6 +94,7 @@ class Memoria(contexto: Context) {
         jogo.posicao = Posicao.entries.firstOrNull { it.name == dados.getString("posicao", null) }
             ?: Posicao.CIMA_ESQUERDA
         jogo.mostrarEmblema = dados.getBoolean("emblema", true)
+        jogo.treinoDescer = dados.getBoolean("treino-descer", false)
         return Definicoes(
             qualidade = dados.getString("qualidade", null) ?: "720",
             proporcao = Proporcao.entries.firstOrNull { it.name == dados.getString("proporcao", null) }

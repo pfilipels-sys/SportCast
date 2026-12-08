@@ -113,6 +113,8 @@ class Jogo {
     var segundos = 0
     var posicao = Posicao.CIMA_ESQUERDA
     var mostrarEmblema = true
+    /** Treino: o relógio conta a descer até zero (o tempo inicial acerta-se nas Definições). */
+    var treinoDescer = false
     var aContar = false
         private set
     private var ultimoMs = 0L
@@ -154,7 +156,12 @@ class Jogo {
         val passados = (restoMs / 1000).toInt()
         if (passados == 0) return false
         restoMs -= passados * 1000L
-        segundos += passados
+        if (treinoDescer && desporto.soRelogio) {
+            segundos = maxOf(0, segundos - passados)
+            if (segundos == 0) aContar = false
+        } else {
+            segundos += passados
+        }
         for (e in equipas()) {
             e.exclusoes = e.exclusoes.map { it - passados }.filter { it > 0 }
         }

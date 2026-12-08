@@ -109,6 +109,7 @@ class EcraOpcoes(
         val minutosAoAbrir = minutos.text.toString()
         val segundosAoAbrir = segundos.text.toString()
         conteudo.addView(contexto.linha(minutos, TextView(contexto).apply { text = ":" }, segundos))
+        val descer = escolha("Treino: contar a descer até 0 (definir o tempo acima)", "treino-descer", jogo.treinoDescer)
 
         caixa(Familia.MARCADOR)
         conteudo.addView(contexto.titulo("Posição do marcador"))
@@ -386,6 +387,7 @@ class EcraOpcoes(
                 }
                 jogo.posicao = Posicao.entries[posicao.selectedItemPosition]
                 jogo.mostrarEmblema = emblema.isChecked
+                jogo.treinoDescer = descer.isChecked
                 definicoes.tema = tema().toIntOrNull() ?: 0
                 definicoes.destaques = destaques.isChecked
                 definicoes.avisarVersoes = avisarVersoes.isChecked

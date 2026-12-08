@@ -137,10 +137,10 @@ class EcraOpcoes(
             conteudo.addView(grupo)
             return { valores.getOrNull(botoes.indexOfFirst { it.isChecked })?.first ?: atual }
         }
-        val tema = grupo(
-            "Estilo do marcador no vídeo", "tema",
-            TemaMarcador.NOMES.mapIndexed { i, nome -> i.toString() to nome }, definicoes.tema.toString(),
-            ativo = true,
+        conteudo.addView(contexto.titulo("Estilo do marcador no vídeo"))
+        val tema = contexto.grelhaDeTemas(
+            conteudo, "tema", TemaMarcador.NOMES.mapIndexed { i, nome -> i.toString() to nome },
+            definicoes.tema.toString(), rodape = false,
         )
         val proporcao = grupo(
             "Proporção da gravação", "proporcao",
@@ -171,10 +171,10 @@ class EcraOpcoes(
         ))
         conteudo.addView(estadoPatrocinio)
         desenharLogoPatrocinio()
-        val patrocinioTema = grupo(
-            "Tema do rodapé", "patrocinio-tema",
-            listOf("0" to "Néon SportCast", "1" to "Transparente (logótipo e texto)"),
-            definicoes.patrocinioTema.toString(), ativo = true,
+        conteudo.addView(contexto.titulo("Tema do rodapé"))
+        val patrocinioTema = contexto.grelhaDeTemas(
+            conteudo, "patrocinio-tema", listOf("0" to "Néon SportCast", "1" to "Transparente (logótipo e texto)"),
+            definicoes.patrocinioTema.toString(), rodape = true,
         )
         val patrocinioVelocidade = grupo(
             "Velocidade do texto", "patrocinio-vel",

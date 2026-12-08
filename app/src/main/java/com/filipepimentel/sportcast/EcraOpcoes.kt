@@ -109,7 +109,6 @@ class EcraOpcoes(
         val minutosAoAbrir = minutos.text.toString()
         val segundosAoAbrir = segundos.text.toString()
         conteudo.addView(contexto.linha(minutos, TextView(contexto).apply { text = ":" }, segundos))
-        val descer = escolha("Treino: contar a descer até 0 (definir o tempo acima)", "treino-descer", jogo.treinoDescer)
 
         caixa(Familia.MARCADOR)
         conteudo.addView(contexto.titulo("Posição do marcador"))
@@ -215,6 +214,7 @@ class EcraOpcoes(
         conteudo.addView(marcaOpacidade)
         caixa(Familia.MARCADOR)
         val emblema = escolha("Mostrar logótipo SportCast no marcador do vídeo", "emblema", jogo.mostrarEmblema)
+        val descer = escolha("Treino: contar a descer até 0 (definir o tempo acima)", "treino-descer", jogo.treinoDescer)
         caixa(Familia.VIDEO)
         val destaques = escolha("Botão Destaque (10 s antes e 10 s depois)", "destaques-ligados", definicoes.destaques)
         caixa(Familia.APLICACAO)

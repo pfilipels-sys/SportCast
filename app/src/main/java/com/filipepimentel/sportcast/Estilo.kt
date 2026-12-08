@@ -171,16 +171,19 @@ fun android.app.Dialog.ocuparEcra() {
 
 /** Janelas abertas: ao rodar o telemóvel voltam a ser dimensionadas para o novo ecrã. */
 object Folhas {
-    private val abertas = java.util.Collections.newSetFromMap(java.util.WeakHashMap<android.app.Dialog, Boolean>())
+    private val abertas = mutableListOf<java.lang.ref.WeakReference<android.app.Dialog>>()
     val ecraTodo: MutableSet<android.app.Dialog> =
         java.util.Collections.newSetFromMap(java.util.WeakHashMap<android.app.Dialog, Boolean>())
     val ocupamEcra: MutableSet<android.app.Dialog> =
         java.util.Collections.newSetFromMap(java.util.WeakHashMap<android.app.Dialog, Boolean>())
 
-    fun registar(d: android.app.Dialog) { abertas.add(d) }
+    fun registar(d: android.app.Dialog) {
+        abertas.removeAll { it.get() == null }
+        abertas.add(java.lang.ref.WeakReference(d))
+    }
 
     fun reajustar() {
-        for (d in abertas.toList()) {
+        for (d in abertas.toList().mapNotNull { it.get() }) {
             if (!d.isShowing) continue
             val w = d.window ?: continue
             if (!w.decorView.isAttachedToWindow) continue

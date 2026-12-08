@@ -29,6 +29,7 @@ class EcraDesportos(
             Desporto.VOLEIBOL -> R.drawable.icone_desporto_voleibol
             Desporto.ANDEBOL -> R.drawable.icone_desporto_andebol
             Desporto.HOQUEI_PATINS -> R.drawable.icone_desporto_hoquei
+            Desporto.TREINO -> R.drawable.icone_desporto_treino
         }
 
         fun foto(d: Desporto) = when (d) {
@@ -38,6 +39,7 @@ class EcraDesportos(
             Desporto.VOLEIBOL -> R.drawable.desporto_voleibol
             Desporto.ANDEBOL -> R.drawable.desporto_andebol
             Desporto.HOQUEI_PATINS -> R.drawable.desporto_hoquei
+            Desporto.TREINO -> R.drawable.desporto_treino
         }
     }
 

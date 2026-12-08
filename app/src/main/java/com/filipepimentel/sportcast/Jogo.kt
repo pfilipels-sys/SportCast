@@ -58,6 +58,8 @@ data class Quadro(
     val limiteFaltas: Int = 0,
     /** Texto da ficha de suspensão, por exemplo "2'". */
     val rotuloExclusao: String = "2'",
+    /** Treino: só se desenha o relógio, sem equipas nem resultado. */
+    val soRelogio: Boolean = false,
     /** Última equipa a marcar (0 = ninguém, 1 = casa, 2 = fora) e quando (SystemClock.elapsedRealtime): o marcador pisca. */
     val golo: Int = 0,
     val goloEm: Long = 0L,
@@ -191,7 +193,7 @@ class Jogo {
      */
     fun golo(lado: Lado, diferenca: Int) {
         when (desporto.placar) {
-            TipoPlacar.GOLOS, TipoPlacar.BASQUETE -> {
+            TipoPlacar.GOLOS, TipoPlacar.BASQUETE, TipoPlacar.TREINO -> {
                 val e = equipa(lado)
                 e.golos = maxOf(0, e.golos + diferenca)
             }
@@ -328,7 +330,7 @@ class Jogo {
     private fun colunas(lado: Lado): List<String> {
         val e = equipa(lado)
         return when (desporto.placar) {
-            TipoPlacar.GOLOS, TipoPlacar.BASQUETE -> listOf(e.golos.toString())
+            TipoPlacar.GOLOS, TipoPlacar.BASQUETE, TipoPlacar.TREINO -> listOf(e.golos.toString())
             TipoPlacar.VOLEI -> listOf(e.sets.toString(), e.golos.toString())
             TipoPlacar.TENIS -> listOf(e.sets.toString(), e.golos.toString(), textoDoPonto(lado))
         }
@@ -408,6 +410,7 @@ class Jogo {
             faltasFora = if (faltas) fora.faltas else -1,
             limiteFaltas = desporto.limiteFaltas,
             rotuloExclusao = desporto.rotuloExclusao,
+            soRelogio = desporto.soRelogio,
         )
     }
 

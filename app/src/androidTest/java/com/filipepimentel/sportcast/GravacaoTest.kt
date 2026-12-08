@@ -138,9 +138,7 @@ class GravacaoTest {
 
     private fun abrir() {
         cenario = ActivityScenario.launch(MainActivity::class.java)
-        // Um toque fecha a página de carregamento
-        cenario.onActivity { it.window.decorView.findViewWithTag<View>("abertura")?.performClick() }
-        esperar("câmara pronta", 90_000) { !existe("abertura") && naVista("gravar") { it.isEnabled } }
+        esperar("câmara pronta", 90_000) { naVista("gravar") { it.isEnabled } }
         SystemClock.sleep(3_000)
     }
 
@@ -545,16 +543,6 @@ class GravacaoTest {
     }
 
     @Test
-    fun paginaDeCarregamentoFechaSozinha() {
-        cenario = ActivityScenario.launch(MainActivity::class.java)
-        assertTrue(existe("abertura"))
-        SystemClock.sleep(1_500)
-        captura("abertura-deitada", espera = 0)
-        esperar("fechar a página de carregamento", 20_000) { !existe("abertura") }
-        cenario.close()
-    }
-
-    @Test
     fun equipasGuardadasEscolhemSeComUmToque() {
         abrir()
         definicao("equipas")
@@ -791,6 +779,18 @@ class GravacaoTest {
         captura("menu-desportos")
         noDialogo("desporto-BASQUETEBOL").perform(scrollTo(), click())
         esperar("mudar para basquetebol") { preferencias.getString("desporto", "") == "BASQUETEBOL" }
+        cenario.close()
+    }
+
+    @Test
+    fun treinoMostraSoORelogio() {
+        abrir()
+        tocar("desporto")
+        noDialogo("desporto-TREINO").perform(scrollTo(), click())
+        esperar("mudar para treino") { preferencias.getString("desporto", "") == "TREINO" }
+        SystemClock.sleep(800)
+        captura("treino")
+        assertTrue(naVista("parte") { it.visibility == View.GONE })
         cenario.close()
     }
 }

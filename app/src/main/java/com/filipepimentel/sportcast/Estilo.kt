@@ -84,6 +84,19 @@ fun TextView.quadrado() {
     textSize = 22f
 }
 
+/** Põe uma imagem exatamente ao centro de um botão quadrado, sem texto. */
+fun TextView.imagemCentrada(imagem: android.graphics.drawable.Drawable, tamanho: Int) {
+    val lado = context.dp(56)
+    val camada = android.graphics.drawable.LayerDrawable(arrayOf(imagem)).apply {
+        setLayerGravity(0, Gravity.CENTER)
+        setLayerSize(0, context.dp(tamanho), context.dp(tamanho))
+        setBounds(0, 0, lado, lado)
+    }
+    setCompoundDrawablesRelative(camada, null, null, null)
+    compoundDrawablePadding = 0
+    gravity = Gravity.CENTER
+}
+
 /** Fundo redondo (círculo), para os botões de gravar e iniciar. */
 fun View.pintarRedondo(cor: Int) {
     background = GradientDrawable().apply {
@@ -153,6 +166,36 @@ fun Context.temaDeJanela() = ContextoDeJanela(this)
 fun android.app.Dialog.ocuparEcra() {
     val m = context.resources.displayMetrics
     window?.setLayout((m.widthPixels * 0.94f).toInt(), (m.heightPixels * 0.92f).toInt())
+    Folhas.ocupamEcra.add(this)
+}
+
+/** Janelas abertas: ao rodar o telemóvel voltam a ser dimensionadas para o novo ecrã. */
+object Folhas {
+    private val abertas = java.util.Collections.newSetFromMap(java.util.WeakHashMap<android.app.Dialog, Boolean>())
+    val ocupamEcra: MutableSet<android.app.Dialog> =
+        java.util.Collections.newSetFromMap(java.util.WeakHashMap<android.app.Dialog, Boolean>())
+
+    fun registar(d: android.app.Dialog) { abertas.add(d) }
+
+    fun reajustar() {
+        for (d in abertas.toList()) {
+            if (!d.isShowing) continue
+            val w = d.window ?: continue
+            if (d in ocupamEcra) {
+                d.ocuparEcra()
+            } else {
+                w.setLayout(w.attributes.width.takeIf { it == android.view.ViewGroup.LayoutParams.MATCH_PARENT }
+                    ?: android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
+            w.decorView.post { d.limitarAltura() }
+        }
+    }
+}
+
+private fun android.app.Dialog.limitarAltura() {
+    val limite = (context.resources.displayMetrics.heightPixels * 0.9f).toInt()
+    val w = window ?: return
+    if (w.decorView.height > limite) w.setLayout(w.decorView.width, limite)
 }
 
 fun Context.titulo(texto: String) = TextView(this).apply {
@@ -243,6 +286,7 @@ fun android.app.Dialog.mostrarFolha() {
         w.setGravity(Gravity.BOTTOM)
         w.attributes = w.attributes.apply { y = context.dp(12) }
     }
+    Folhas.registar(this)
     show()
     // Com o ecrã deitado a janela fica tão alta como o ecrã e a barra de baixo corta-se:
     // deixa uma folga e o conteúdo rola

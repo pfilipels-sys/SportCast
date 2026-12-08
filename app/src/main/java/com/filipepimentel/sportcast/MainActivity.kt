@@ -244,23 +244,9 @@ class MainActivity : ComponentActivity(), Acoes {
         if (definicoes.avisarVersoes) Atualizacoes.avisar(this) { Thread(it).start() }
         aplicarProporcao()
         construirEcra(resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
-        if (savedInstanceState == null) {
-            val deitado = when (definicoes.proporcao) {
-                Proporcao.HORIZONTAL -> true
-                Proporcao.VERTICAL -> false
-                Proporcao.AUTOMATICA -> ecra.deitado
-            }
-            raiz.addView(
-                Abertura(this, deitado).apply {
-                    // O tutorial aparece uma só vez, logo a seguir à abertura
-                    aoSair = {
-                        if (!Tutorial.jaVisto(this@MainActivity) && !isFinishing) {
-                            Tutorial(this@MainActivity) { ecraInteiro() }.mostrar()
-                        }
-                    }
-                },
-                FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT),
-            )
+        // O tutorial aparece uma só vez, logo a seguir ao login
+        if (savedInstanceState == null && !Tutorial.jaVisto(this) && !isFinishing) {
+            Tutorial(this) { ecraInteiro() }.mostrar()
         }
         ecraInteiro()
         onBackPressedDispatcher.addCallback(this, voltar)
@@ -342,6 +328,7 @@ class MainActivity : ComponentActivity(), Acoes {
             construirEcra(deitado)
             if (gravador.aGravar) porReligar = true else religarCamara()
         }
+        Folhas.reajustar()
         ecraInteiro()
     }
 

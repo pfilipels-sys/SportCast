@@ -12,12 +12,22 @@ class DesportosTest {
     private fun pontos(j: Jogo, lado: Lado, n: Int) = repeat(n) { j.golo(lado, 1) }
 
     @Test
-    fun oMenuTemOsSeisDesportosNaOrdemPedida() {
+    fun oMenuTemOsSeteDesportosNaOrdemPedida() {
         assertEquals(
-            listOf("Ténis", "Futebol", "Andebol", "Voleibol", "Hóquei em patins", "Basquetebol"),
+            listOf("Ténis", "Futebol", "Andebol", "Voleibol", "Hóquei em patins", "Basquetebol", "Treino"),
             Desporto.MENU.map { it.titulo },
         )
         assertEquals(Desporto.entries.toSet(), Desporto.MENU.toSet())
+    }
+
+    @Test
+    fun treinoSoTemRelogioSemEquipasNemExclusoes() {
+        val t = Desporto.TREINO
+        assertTrue(t.soRelogio)
+        assertTrue(t.temRelogio)
+        assertFalse(t.temExclusoes)
+        assertFalse(t.temFaltas)
+        assertEquals(listOf("TREINO"), t.partes)
     }
 
     @Test

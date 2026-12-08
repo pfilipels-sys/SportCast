@@ -99,9 +99,14 @@ class Marcador(private val emblema: Bitmap? = null) {
         val cw = largura.toFloat()
         val ch = altura.toFloat()
         val base = min(cw, ch) / 720f
-        val s = base * max(0.72f, min(1.5f, cw / base / 920f))
+        // Ao alto o placar fica cerca de 20 % maior, para se ler melhor
+        val s = base * max(0.72f, min(1.5f, cw / base / 920f)) * (if (ch > cw) 1.2f else 1f)
         fun px(v: Int) = (v * s).roundToInt().toFloat()
 
+        if (q.soRelogio) {
+            desenharRelogio(canvas, cw, ch, s, q)
+            return
+        }
         val alturaCaixa = px(44)
         texto.typeface = negrito
         texto.textSize = px(16)
@@ -142,7 +147,7 @@ class Marcador(private val emblema: Bitmap? = null) {
         val aoAlto = ch > cw
         val deBaixo = if (aoAlto) max(px(112), ch * 0.24f) else px(112)
         // Com a imagem a encher um ecrã comprido, o topo dela fica atrás das duas filas de botões
-        val folgaEmCima = if (ch >= cw * 1.9f) 0.26f else 0.20f
+        val folgaEmCima = if (ch >= cw * 1.9f) 0.20f else 0.14f
         val deCima = if (aoAlto) max(px(58), ch * folgaEmCima) else px(58)
         var y = if (q.posicao.emBaixo) ch - alturaPlaca - deBaixo else deCima
         x = max(8f, x)
@@ -410,6 +415,127 @@ class Marcador(private val emblema: Bitmap? = null) {
         }
         if (q.patrocinioTexto.isNotBlank() || q.patrocinioLogo.isNotEmpty()) rodape(canvas, cw, ch, s, q)
         if (piscar) q.marcaGolo?.let { marcaDeAgua(canvas, cw, ch, s, q, it, emblema) }
+    }
+
+    /** Treino: sem equipas nem resultado, só a etiqueta da parte (TREINO) e o tempo, no estilo escolhido. */
+    private fun desenharRelogio(canvas: Canvas, cw: Float, ch: Float, s: Float, q: Quadro) {
+        fun px(v: Int) = (v * s).roundToInt().toFloat()
+        val tema = TemaMarcador.de(q.tema)
+        val estilo = tema.estilo
+        val empilhado = estilo == TemaMarcador.ESTILO_EMPILHADO
+        val altura = if (empilhado) px(72) else px(44)
+        val larguraEtiqueta = px(96)
+        val larguraTempo = px(112)
+        val largura = if (empilhado) px(150) else larguraEtiqueta + larguraTempo
+        val aoAlto = ch > cw
+        val margem = px(20)
+        val x0 = max(8f, when (q.posicao) {
+            Posicao.CIMA_ESQUERDA, Posicao.BAIXO_ESQUERDA -> margem
+            Posicao.CIMA_CENTRO, Posicao.BAIXO_CENTRO -> (cw - largura) / 2
+            Posicao.CIMA_DIREITA -> cw - largura - margem
+        })
+        val deBaixo = if (aoAlto) max(px(112), ch * 0.24f) else px(112)
+        val folgaEmCima = if (ch >= cw * 1.9f) 0.20f else 0.14f
+        val deCima = if (aoAlto) max(px(58), ch * folgaEmCima) else px(58)
+        val y0 = max(8f, min(ch - altura - px(8), if (q.posicao.emBaixo) ch - altura - deBaixo else deCima))
+        val raio = altura / 2
+        val neon = estilo == TemaMarcador.ESTILO_NEON
+        val pilulas = estilo == TemaMarcador.ESTILO_PILULAS
+        val tv = estilo == TemaMarcador.ESTILO_TELEVISAO
+        val vidro = estilo == TemaMarcador.ESTILO_VIDRO
+        val raioCaixa = when { empilhado -> px(10); tv -> px(6); neon -> px(14); else -> raio }
+
+        fun escrever(t: String, cx: Float, cy: Float, tamanho: Float, fonte: Typeface, cor: Int, maxLarg: Float) {
+            texto.typeface = fonte
+            texto.textSize = tamanho
+            texto.color = cor
+            texto.textScaleX = 1f
+            val medida = texto.measureText(t)
+            if (medida > maxLarg) texto.textScaleX = maxLarg / medida
+            val m = texto.fontMetrics
+            canvas.drawText(t, cx, cy - (m.ascent + m.descent) / 2, texto)
+            texto.textScaleX = 1f
+        }
+        texto.textAlign = Paint.Align.CENTER
+        val fonteEtiqueta = if (neon) italico else negrito
+        val fonteTempo = if (neon) italico else relogio
+
+        // Fundo
+        caixa.setShadowLayer(12 * s, 0f, 4 * s, Color.argb(115, 0, 0, 0))
+        if (pilulas) {
+            caixa.color = Color.argb(235, 11, 16, 32)
+            arredondado(canvas, x0, y0, largura, altura, raio)
+        } else {
+            caixa.color = tema.caixa
+            arredondado(canvas, x0, y0, largura, altura, raioCaixa)
+        }
+        caixa.clearShadowLayer()
+        if (neon || vidro) {
+            gradiente.style = Paint.Style.STROKE
+            gradiente.strokeWidth = 2f * s
+            if (neon) {
+                gradiente.shader = android.graphics.LinearGradient(
+                    x0, y0, x0 + largura, y0 + altura,
+                    intArrayOf(Color.rgb(255, 154, 31), Color.rgb(255, 79, 160), Color.rgb(106, 92, 255)),
+                    null, Shader.TileMode.CLAMP,
+                )
+            } else {
+                gradiente.shader = null
+                gradiente.color = Color.argb(150, 255, 255, 255)
+            }
+            retangulo.set(x0 + s, y0 + s, x0 + largura - s, y0 + altura - s)
+            canvas.drawRoundRect(retangulo, raioCaixa, raioCaixa, gradiente)
+            gradiente.shader = null
+        }
+
+        if (empilhado) {
+            val faixa = px(26)
+            caixa.color = tema.centro
+            retangulo.set(x0, y0, x0 + largura, y0 + faixa)
+            contorno.rewind()
+            val r = px(10)
+            contorno.addRoundRect(retangulo, floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f), Path.Direction.CW)
+            canvas.drawPath(contorno, caixa)
+            escrever(q.parte, x0 + largura / 2, y0 + faixa / 2, px(13), negrito, tema.parte, largura - px(12))
+            escrever(q.tempo, x0 + largura / 2, y0 + faixa + (altura - faixa) / 2, px(26), relogio, tema.relogio, largura - px(12))
+        } else {
+            // Etiqueta à esquerda e tempo à direita
+            val cxEtiqueta = x0 + larguraEtiqueta / 2
+            val cxTempo = x0 + larguraEtiqueta + larguraTempo / 2
+            when {
+                pilulas -> {
+                    caixa.color = tema.parte
+                    arredondado(canvas, x0 + px(4), y0 + px(4), larguraEtiqueta - px(4), altura - px(8), (altura - px(8)) / 2)
+                    caixa.color = Color.WHITE
+                    arredondado(canvas, x0 + larguraEtiqueta + px(4), y0 + px(4), larguraTempo - px(8), altura - px(8), (altura - px(8)) / 2)
+                    escrever(q.parte, cxEtiqueta + px(2), y0 + altura / 2, px(15), negrito, Color.rgb(11, 16, 32), larguraEtiqueta - px(16))
+                    escrever(q.tempo, cxTempo, y0 + altura / 2, px(20), relogio, Color.rgb(11, 16, 32), larguraTempo - px(16))
+                }
+                neon || vidro -> {
+                    escrever(q.parte, cxEtiqueta, y0 + altura / 2, px(15), fonteEtiqueta, tema.parte, larguraEtiqueta - px(14))
+                    escrever(q.tempo, cxTempo, y0 + altura / 2, px(22), fonteTempo, tema.relogio, larguraTempo - px(14))
+                }
+                else -> {
+                    // Clássico, TV, Minimalista e Televisão: bloco central com a cor do tema
+                    caixa.color = tema.centro
+                    if (tv) {
+                        retangulo.set(x0, y0, x0 + larguraEtiqueta, y0 + altura)
+                        contorno.rewind()
+                        val r = px(6)
+                        contorno.addRoundRect(retangulo, floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r), Path.Direction.CW)
+                        canvas.drawPath(contorno, caixa)
+                    } else {
+                        retangulo.set(x0, y0, x0 + larguraEtiqueta, y0 + altura)
+                        contorno.rewind()
+                        contorno.addRoundRect(retangulo, floatArrayOf(raio, raio, 0f, 0f, 0f, 0f, raio, raio), Path.Direction.CW)
+                        canvas.drawPath(contorno, caixa)
+                    }
+                    escrever(q.parte, cxEtiqueta + (if (tv) 0f else px(6)), y0 + altura / 2, px(15), negrito, tema.parte, larguraEtiqueta - px(24))
+                    escrever(q.tempo, cxTempo, y0 + altura / 2, px(22), relogio, tema.relogio, larguraTempo - px(14))
+                }
+            }
+        }
+        if (q.patrocinioTexto.isNotBlank() || q.patrocinioLogo.isNotEmpty()) rodape(canvas, cw, ch, s, q)
     }
 
     /** Logótipo da equipa que marcou, com a mesma transparência durante os 2 segundos. */

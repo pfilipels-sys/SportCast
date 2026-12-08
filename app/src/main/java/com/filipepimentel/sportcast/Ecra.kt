@@ -49,6 +49,7 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
     val imagem = PreviewView(contexto).apply { scaleType = PreviewView.ScaleType.FIT_CENTER }
     private val comandos = FrameLayout(contexto)
     private val escondiveis = mutableListOf<View>()
+    private var blocosEquipa: List<View> = emptyList()
 
     val botaoGravar = contexto.botaoRedondo("REC", "gravar", VERMELHO) { acoes.gravar() }.apply { textSize = 13f }
     val botaoSom = contexto.botao("🎤", "som") { acoes.som() }.apply { quadrado(); pintarNeon() }
@@ -58,8 +59,7 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
         pintarNeon()
         contentDescription = "Opções"
         contexto.getDrawable(R.drawable.ic_opcoes)?.let {
-            it.setBounds(0, 0, contexto.dp(32), contexto.dp(32))
-            setCompoundDrawablesRelative(it, null, null, null)
+            imagemCentrada(it, 32)
         }
     }
     /** Marca de água com o zoom: só existe no ecrã, o marcador gravado não a desenha. */
@@ -174,6 +174,7 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
                 },
             )
         }
+        blocosEquipa = listOf(blocoCasa, blocoFora)
         escondiveis.addAll(listOf(topo, blocoCasa, blocoFora, botaoGravar, botaoTempo, reiniciar, botaoServico))
         raiz.addView(
             aviso,
@@ -230,14 +231,13 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
             // Voleibol e ténis: um ponto de cada vez, e o "-" desfaz o último
             c.menos.text = if (novo.porSets) "↶" else "-1"
         }
-        botaoParte.visibility = ver(!novo.porSets)
+        botaoParte.visibility = ver(!novo.porSets && !novo.soRelogio)
         botaoServico.visibility = ver(novo.placar == TipoPlacar.TENIS)
         // A imagem do desporto no lugar do emoji; ao alto só a imagem, para poupar espaço
         botaoDesporto.text = ""
         botaoDesporto.contentDescription = novo.titulo
         contexto.getDrawable(EcraDesportos.icone(novo))?.let {
-            it.setBounds(0, 0, contexto.dp(38), contexto.dp(38))
-            botaoDesporto.setCompoundDrawablesRelative(it, null, null, null)
+            botaoDesporto.imagemCentrada(it, 38)
         }
         botaoDesporto.compoundDrawablePadding = 0
         aplicarVisibilidade()
@@ -296,7 +296,8 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
             val essencial = v === botaoGravar || v === botaoTempo
             // O que o desporto não usa não ocupa espaço (sem cronómetro, sem serviço)
             val naoUsa = (!desporto.temRelogio && (v === botaoTempo || v === botaoReiniciar)) ||
-                (v === botaoServico && desporto.placar != TipoPlacar.TENIS)
+                (v === botaoServico && desporto.placar != TipoPlacar.TENIS) ||
+                (desporto.soRelogio && blocosEquipa.any { it === v })
             v.visibility = when {
                 naoUsa -> View.GONE
                 comandosVisiveis && (essencial || !apresentando) -> View.VISIBLE

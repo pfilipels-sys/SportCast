@@ -155,8 +155,12 @@ class LoginActivity : Activity() {
                 setPadding(0, 0, 0, 0)
                 pintarRedondo(VERDE)
                 getDrawable(R.drawable.ic_impressao)?.let {
-                    it.setBounds(0, 0, dp(26), dp(26))
-                    setCompoundDrawablesRelative(it, null, null, null)
+                    val camada = android.graphics.drawable.LayerDrawable(arrayOf(it)).apply {
+                        setLayerGravity(0, Gravity.CENTER)
+                        setLayerSize(0, dp(26), dp(26))
+                        setBounds(0, 0, dp(44), dp(44))
+                    }
+                    setCompoundDrawablesRelative(camada, null, null, null)
                 }
             }
             acoes.addView(dedo, LinearLayout.LayoutParams(dp(44), dp(44)).apply { leftMargin = dp(10) })

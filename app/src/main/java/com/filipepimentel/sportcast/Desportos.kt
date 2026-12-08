@@ -13,6 +13,9 @@ enum class TipoPlacar {
 
     /** Pontos, jogos e sets (ténis). */
     TENIS,
+
+    /** Treino: sem placar, só um relógio para controlar o tempo. */
+    TREINO,
 }
 
 /**
@@ -92,10 +95,21 @@ enum class Desporto(
         limiteFaltas = 0,
         destaques = listOf("Ás", "Winner", "Troca longa", "Break", "Jogada bonita"),
         setsParaVencer = 2,
+    ),
+    TREINO(
+        "Treino", "🏋", TipoPlacar.TREINO,
+        partes = listOf("TREINO"),
+        partesFicheiro = listOf("treino"),
+        duracaoExclusao = 0, maximoExclusoes = 0, rotuloExclusao = "", botaoExclusao = "",
+        limiteFaltas = 0,
+        destaques = listOf("Boa execução", "Correção", "Esforço", "Exercício", "Jogada bonita"),
     );
 
     /** Só os desportos de golos e de pontos corridos têm cronómetro. */
-    val temRelogio get() = placar == TipoPlacar.GOLOS || placar == TipoPlacar.BASQUETE
+    val temRelogio get() = placar == TipoPlacar.GOLOS || placar == TipoPlacar.BASQUETE || placar == TipoPlacar.TREINO
+
+    /** No treino não há equipas nem placar: só o relógio. */
+    val soRelogio get() = placar == TipoPlacar.TREINO
     val temExclusoes get() = duracaoExclusao > 0
     val temFaltas get() = limiteFaltas > 0
     val porSets get() = placar == TipoPlacar.VOLEI || placar == TipoPlacar.TENIS
@@ -105,7 +119,7 @@ enum class Desporto(
 
     companion object {
         /** A ordem em que os desportos aparecem no menu. */
-        val MENU = listOf(TENIS, FUTEBOL, ANDEBOL, VOLEIBOL, HOQUEI_PATINS, BASQUETEBOL)
+        val MENU = listOf(TENIS, FUTEBOL, ANDEBOL, VOLEIBOL, HOQUEI_PATINS, BASQUETEBOL, TREINO)
 
         fun porNome(nome: String?): Desporto = entries.firstOrNull { it.name == nome } ?: ANDEBOL
     }

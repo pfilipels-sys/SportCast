@@ -86,7 +86,26 @@ enum class Posicao(val titulo: String) {
     val emBaixo get() = this == BAIXO_ESQUERDA || this == BAIXO_CENTRO
 }
 
+/** Estatística de um jogador: golos, exclusões, amarelos, vermelhos e faltas. */
+class EstatisticaJogador {
+    var golos = 0
+    var exclusoes = 0
+    var amarelos = 0
+    var vermelhos = 0
+    var faltas = 0
+}
+
+/** Uma ação já feita num jogador, para o botão "Anular último". */
+data class AcaoJogador(val lado: Lado, val numero: String, val tipo: String, val diferenca: Int = 1)
+
 class Jogo {
+    /** Estatística por jogador do jogo em curso (chave = lado + número da camisola). */
+    val estatisticas = mutableMapOf<String, EstatisticaJogador>()
+    val acoesJogadores = ArrayDeque<AcaoJogador>()
+
+    fun estatistica(lado: Lado, numero: String) =
+        estatisticas.getOrPut("${lado.name}|$numero") { EstatisticaJogador() }
+
     companion object {
         const val MAXIMO_NOME = 10
         private val PROIBIDOS = Regex("[\\\\/:*?\"<>|\\x00-\\x1f]")
@@ -370,6 +389,8 @@ class Jogo {
     }
 
     fun novoJogo() {
+        estatisticas.clear()
+        acoesJogadores.clear()
         reiniciarTempo()
         parte = 0
         for (e in equipas()) {

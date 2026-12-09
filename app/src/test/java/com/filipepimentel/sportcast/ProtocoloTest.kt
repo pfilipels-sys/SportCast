@@ -80,4 +80,21 @@ class ProtocoloTest {
     fun codigoDeSeisLetrasSemConfusoes() {
         repeat(50) { assertTrue(Protocolo.novoCodigo().matches(Regex("[A-HJ-NP-Z2-9]{6}"))) }
     }
+
+    @Test
+    fun acoesDeJogadorEAnular() {
+        assertEquals(
+            Pedido.Jogador(Lado.CASA, "7", "yellow"),
+            Protocolo.ler("""{"action":"player","payload":{"team":"home","number":"7","kind":"yellow"}}"""),
+        )
+        assertEquals(null, Protocolo.ler("""{"action":"player","payload":{"team":"home","number":"7","kind":"x"}}"""))
+        assertEquals(Pedido.Anular, Protocolo.ler("""{"action":"undoLast"}"""))
+    }
+
+    @Test
+    fun botoesDeJogadorSegundoODesporto() {
+        assertEquals(listOf("Golo", "2 min", "Amarelo", "Vermelho").size, Protocolo.acoesDeJogador(Desporto.ANDEBOL).size)
+        assertEquals(true, Protocolo.acoesDeJogador(Desporto.BASQUETEBOL).any { it.first == "goal3" })
+        assertEquals(true, Protocolo.acoesDeJogador(Desporto.TREINO).isEmpty())
+    }
 }

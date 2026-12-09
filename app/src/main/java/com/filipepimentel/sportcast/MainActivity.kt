@@ -135,6 +135,14 @@ class MainActivity : ComponentActivity(), Acoes {
     /** Os jogadores anunciados ao lado: desde que a 1.ª parte começa a gravar até iniciar o jogo. */
     private var apresentacao: Apresentacao? = null
 
+    private var chavePlantel = ""
+
+    private fun montarPlantel(): Pair<List<Jogador>, List<Jogador>> {
+        val guardadas = runCatching { Equipas.ler(File(filesDir, "equipas.json").readText()) }.getOrDefault(emptyList())
+        fun de(equipa: Equipa) = guardadas.firstOrNull { it.sigla == equipa.nome }?.jogadores.orEmpty()
+        return de(jogo.casa) to de(jogo.fora)
+    }
+
     private fun montarApresentacao(): Apresentacao? {
         val guardadas = runCatching { Equipas.ler(File(filesDir, "equipas.json").readText()) }.getOrDefault(emptyList())
         fun de(equipa: Equipa) = guardadas.firstOrNull { it.sigla == equipa.nome }?.jogadores.orEmpty()
@@ -899,6 +907,8 @@ class MainActivity : ComponentActivity(), Acoes {
             Pedido.Parte -> parte()
             Pedido.Gravacao -> gravar()
             is Pedido.Destaque -> destaqueRemoto(pedido.tipo)
+            is Pedido.Jogador -> acaoDeJogador(pedido.lado, pedido.numero, pedido.tipo)
+            Pedido.Anular -> anularAcaoDeJogador()
         }
     }
 
@@ -977,6 +987,48 @@ class MainActivity : ComponentActivity(), Acoes {
         } else {
             mudar()
         }
+    }
+
+    /** Ação de um jogador vinda do comando: conta para o jogador e, se for o caso, para a equipa. */
+    private fun acaoDeJogador(lado: Lado, numero: String, tipo: String) {
+        if (jogo.desporto.soRelogio) return
+        val e = jogo.estatistica(lado, numero)
+        var feito = true
+        when (tipo) {
+            "goal", "goal2", "goal3" -> {
+                val pontos = if (tipo == "goal2") 2 else if (tipo == "goal3") 3 else 1
+                golo(lado, pontos)
+                e.golos += pontos
+                jogo.acoesJogadores.addLast(AcaoJogador(lado, numero, tipo, pontos))
+                feito = false
+            }
+            "penalty" -> if (jogo.excluir(lado, SystemClock.elapsedRealtime())) e.exclusoes++ else return
+            "foul" -> { jogo.falta(lado, 1); e.faltas++ }
+            "yellow" -> e.amarelos++
+            "red" -> e.vermelhos++
+            else -> return
+        }
+        if (feito) jogo.acoesJogadores.addLast(AcaoJogador(lado, numero, tipo))
+        while (jogo.acoesJogadores.size > 200) jogo.acoesJogadores.removeFirst()
+        mudou()
+    }
+
+    /** "Anular último" do comando: desfaz a última ação de jogador. */
+    private fun anularAcaoDeJogador() {
+        val a = jogo.acoesJogadores.removeLastOrNull() ?: return
+        val e = jogo.estatistica(a.lado, a.numero)
+        when (a.tipo) {
+            "goal", "goal2", "goal3" -> { golo(a.lado, -1); e.golos = maxOf(0, e.golos - a.diferenca) }
+            "penalty" -> {
+                val lista = jogo.equipa(a.lado).exclusoes
+                if (lista.isNotEmpty()) jogo.anularExclusao(a.lado, lista.lastIndex)
+                e.exclusoes = maxOf(0, e.exclusoes - 1)
+            }
+            "foul" -> { jogo.falta(a.lado, -1); e.faltas = maxOf(0, e.faltas - 1) }
+            "yellow" -> e.amarelos = maxOf(0, e.amarelos - 1)
+            "red" -> e.vermelhos = maxOf(0, e.vermelhos - 1)
+        }
+        mudou()
     }
 
     override fun excluir(lado: Lado) {
@@ -1121,9 +1173,15 @@ class MainActivity : ComponentActivity(), Acoes {
         e.mostrarExclusoes(Lado.FORA, jogo.fora.exclusoes)
         e.suavizar(definicoes.transparenciaBotoes)
 
+        // Logótipos e plantéis só seguem quando mudam (ou quando liga outro comando)
+        val chave = "${jogo.casa.nome}|${jogo.fora.nome}|${jogo.casa.logo.length}|${jogo.fora.logo.length}|${comando.ligados}"
+        val completo = chave != chavePlantel
+        chavePlantel = chave
+        val plantel: Pair<List<Jogador>, List<Jogador>> = if (completo) montarPlantel() else Pair(emptyList(), emptyList())
         comando.publicar(
             Protocolo.estado(
                 jogo, gravador.aGravar, gravador.aGravar && definicoes.destaques && !aDecorrer, aDecorrer,
+                if (completo) plantel else null,
             ),
         )
     }

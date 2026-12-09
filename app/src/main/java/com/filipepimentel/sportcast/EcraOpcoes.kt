@@ -219,6 +219,25 @@ class EcraOpcoes(
         val destaques = escolha("Botão Destaque (10 s antes e 10 s depois)", "destaques-ligados", definicoes.destaques)
         caixa(Familia.APLICACAO)
         val avisarVersoes = escolha("Avisar quando houver uma versão nova para descarregar", "avisar-versoes", definicoes.avisarVersoes)
+        caixa(Familia.APLICACAO)
+        val modo = grupo(
+            "Modo da aplicação", "modo",
+            listOf("0" to "🌙 Escuro", "1" to "☀️ Claro", "2" to "📱 Como o telemóvel"), definicoes.modo.toString(), ativo = true,
+        )
+        val estiloBotoes = grupo(
+            "Estilo dos botões do ecrã", "estilo-botoes",
+            listOf("0" to "Néon SportCast", "1" to "Sólido", "2" to "Vidro", "3" to "Contorno"), definicoes.estiloBotoes.toString(), ativo = true,
+        )
+        val estiloIcones = grupo(
+            "Ícones na escolha de desportos", "estilo-icones",
+            listOf("0" to "Imagens", "1" to "Linha", "2" to "Planos", "3" to "Cor degradê", "4" to "Néon", "5" to "Só o símbolo, grande"),
+            definicoes.estiloIcones.toString(), ativo = true,
+        )
+        val golosLogo = grupo(
+            "Botões de marcar golo", "golos-logo",
+            listOf("0" to "Texto (+1 GOLO)", "1" to "Logótipo do clube com +1", "2" to "Só o logótipo do clube", "3" to "Logótipo e nome do clube"),
+            definicoes.golosLogo.toString(), ativo = true,
+        )
 
         val estadoLicenca = Licenca.estado(atividade)
         if (estadoLicenca !is Licenca.Estado.Desligada) {
@@ -234,7 +253,7 @@ class EcraOpcoes(
                     is Licenca.Estado.Terminada -> "A licença de ${estadoLicenca.plano.nome} terminou a ${Licenca.data(estadoLicenca.plano.ultimoDia)}."
                     else -> "Período de teste terminado."
                 }
-                setTextColor(0xFFF4F6FB.toInt())
+                setTextColor(TEXTO)
             })
             conteudo.addView(TextView(contexto).apply {
                 text = "Planos: " + Licenca.precos()
@@ -267,7 +286,7 @@ class EcraOpcoes(
                 "Privacidade: as equipas, os jogos e os vídeos ficam guardados neste telemóvel. A internet só é usada " +
                 "para o comando remoto, a pesquisa de logótipos e a verificação de versões novas.\n\n" +
                 "Contacto: pfilipels@gmail.com"
-            setTextColor(0xFFF4F6FB.toInt())
+            setTextColor(TEXTO)
             textSize = 13f
         })
         conteudo.addView(
@@ -401,6 +420,10 @@ class EcraOpcoes(
                 definicoes.marcaGoloPosicao = marcaPosicao().toIntOrNull() ?: 0
                 definicoes.marcaGoloTamanho = marcaTamanho().toIntOrNull() ?: 1
                 definicoes.marcaGoloOpacidade = marcaOpacidade.progress + 30
+                definicoes.modo = modo().toIntOrNull() ?: 0
+                definicoes.estiloBotoes = estiloBotoes().toIntOrNull() ?: 0
+                definicoes.estiloIcones = estiloIcones().toIntOrNull() ?: 0
+                definicoes.golosLogo = golosLogo().toIntOrNull() ?: 0
                 var mudouCamara = false
                 if (!aGravar) {
                     val novaQualidade = qualidade()

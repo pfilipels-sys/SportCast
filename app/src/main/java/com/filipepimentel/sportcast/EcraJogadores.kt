@@ -34,7 +34,7 @@ class EcraJogadores(
     private val estado = TextView(contexto).apply {
         tag = "jogadores-estado"
         text = "Fotografe a lista de participantes de perto, a direito e com boa luz. Toque na foto de um jogador para a mudar; mantenha para a tirar."
-        setTextColor(0xFFCBD5E1.toInt())
+        setTextColor(TEXTO3)
     }
     private val estadoGuardar = TextView(contexto).apply { setTextColor(0xFFFCA5A5.toInt()) }
     private val encontrados = LinearLayout(contexto).apply {
@@ -84,7 +84,7 @@ class EcraJogadores(
             addView(TextView(contexto).apply {
                 text = "👕 ${equipa.sigla}"
                 textSize = 20f
-                setTextColor(Color.WHITE)
+                setTextColor(TEXTO)
             }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             addView(contexto.botao("✕", "jogadores-fechar") { fechar() })
         }
@@ -124,7 +124,7 @@ class EcraJogadores(
 
     private fun mensagem(texto: String, bom: Boolean = false) {
         estado.text = texto
-        estado.setTextColor(if (bom) 0xFF6EE7B7.toInt() else 0xFFCBD5E1.toInt())
+        estado.setTextColor(if (bom) 0xFF6EE7B7.toInt() else TEXTO3)
     }
 
     private fun ocupado(sim: Boolean) {
@@ -173,7 +173,7 @@ class EcraJogadores(
         if (l.colunas == 2) {
             encontrados.addView(TextView(contexto).apply {
                 text = "A imagem tem duas listas. Qual é a desta equipa?"
-                setTextColor(0xFFCBD5E1.toInt())
+                setTextColor(TEXTO3)
             })
             encontrados.addView(contexto.linha(
                 *listOf(0 to "Esquerda", 1 to "Direita").map { (c, texto) ->
@@ -191,7 +191,7 @@ class EcraJogadores(
         encontrados.addView(TextView(contexto).apply {
             tag = "jogadores-encontrados"
             text = lista.joinToString("\n") { "${it.numero.ifEmpty { "?" }}  ${it.nome}" }
-            setTextColor(Color.WHITE)
+            setTextColor(TEXTO)
         })
         val temLista = atuais().isNotEmpty()
         val botoes = mutableListOf(

@@ -56,7 +56,7 @@ class Tutorial(private val atividade: Activity, private val aoFechar: () -> Unit
         conteudo.addView(TextView(contexto).apply {
             text = titulo
             textSize = 20f
-            setTextColor(0xFFF4F6FB.toInt())
+            setTextColor(TEXTO)
             gravity = Gravity.CENTER
             setPadding(0, contexto.dp(8), 0, contexto.dp(6))
         })

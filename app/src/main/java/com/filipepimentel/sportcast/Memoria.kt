@@ -23,6 +23,11 @@ data class Definicoes(
     var marcaGoloPosicao: Int = 0,
     var marcaGoloTamanho: Int = 1,
     var marcaGoloOpacidade: Int = 85,
+    /** 0 escuro, 1 claro, 2 como o telemóvel. */
+    var modo: Int = 0,
+    var estiloBotoes: Int = 0,
+    var estiloIcones: Int = 0,
+    var golosLogo: Int = 0,
 )
 
 /** Guarda o jogo e as opções no telemóvel. */
@@ -66,6 +71,10 @@ class Memoria(contexto: Context) {
         e.putInt("marca-golo-posicao", definicoes.marcaGoloPosicao)
         e.putInt("marca-golo-tamanho", definicoes.marcaGoloTamanho)
         e.putInt("marca-golo-opacidade", definicoes.marcaGoloOpacidade)
+        e.putInt("modo", definicoes.modo)
+        e.putInt("estilo-botoes", definicoes.estiloBotoes)
+        e.putInt("estilo-icones", definicoes.estiloIcones)
+        e.putInt("golos-logo", definicoes.golosLogo)
         e.apply()
     }
 
@@ -110,6 +119,10 @@ class Memoria(contexto: Context) {
             marcaGolo = dados.getBoolean("marca-golo", false),
             marcaGoloPosicao = dados.getInt("marca-golo-posicao", 0).coerceIn(0, 1),
             marcaGoloTamanho = dados.getInt("marca-golo-tamanho", 1).coerceIn(0, 2),
+            modo = dados.getInt("modo", 0).coerceIn(0, 2),
+            estiloBotoes = dados.getInt("estilo-botoes", 0).coerceIn(0, 3),
+            estiloIcones = dados.getInt("estilo-icones", 0).coerceIn(0, 5),
+            golosLogo = dados.getInt("golos-logo", 0).coerceIn(0, 3),
             marcaGoloOpacidade = dados.getInt("marca-golo-opacidade", 85).coerceIn(30, 100),
         )
     }

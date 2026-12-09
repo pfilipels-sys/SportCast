@@ -49,4 +49,32 @@
         <item name="android:background">@drawable/botao_caixa_principal</item>
         <item name="android:textColor">#FF1A0D00</item>
     </style>
+
+    <!-- Modo claro -->
+    <style name="SportCast.DialogoClaro" parent="android:Theme.Material.Light.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/folha_fundo_claro</item>
+        <item name="android:backgroundDimAmount">0.15</item>
+        <item name="android:windowAnimationStyle">@style/SportCast.Animacao</item>
+        <item name="android:alertDialogTheme">@style/SportCast.DialogoClaro</item>
+        <item name="android:buttonBarStyle">@style/SportCast.BarraBotoesClara</item>
+        <item name="android:buttonBarButtonStyle">@style/SportCast.BotaoCaixaClaro</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/SportCast.BotaoCaixaClaro</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/SportCast.BotaoCaixaClaro</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/SportCast.BotaoPrincipal</item>
+        <item name="android:colorAccent">#FFFF7A1A</item>
+        <item name="android:colorControlActivated">#FFFF7A1A</item>
+        <item name="android:colorControlNormal">#FF475569</item>
+        <item name="android:textColorPrimary">#FF0F172A</item>
+        <item name="android:textColorSecondary">#FF475569</item>
+        <item name="android:textColorHint">#FF94A3B8</item>
+    </style>
+
+    <style name="SportCast.BarraBotoesClara" parent="SportCast.BarraBotoes">
+        <item name="android:background">@drawable/barra_botoes_fundo_claro</item>
+    </style>
+
+    <style name="SportCast.BotaoCaixaClaro" parent="SportCast.BotaoCaixa">
+        <item name="android:background">@drawable/botao_caixa_claro</item>
+        <item name="android:textColor">#FFC2570C</item>
+    </style>
 </resources>

@@ -75,7 +75,70 @@ class EcraDesportos(
             .mostrarEcraTodo()
     }
 
+    /** Cartão só com o símbolo do desporto, nos estilos Linha, Planos, Degradê, Néon e Símbolo grande. */
+    private fun cartaoSimbolo(contexto: android.content.Context, d: Desporto, aoTocar: () -> Unit): FrameLayout {
+        val estilo = Paleta.estiloIcones
+        val emUso = d == atual
+        return FrameLayout(contexto).apply {
+            tag = "desporto-${d.name}"
+            isClickable = true
+            setOnClickListener { aoTocar() }
+            val raio = contexto.dp(16).toFloat()
+            when (estilo) {
+                1 -> background = GradientDrawable().apply {
+                    setColor(0x00000000); cornerRadius = raio; setStroke(contexto.dp(2), TEXTO3)
+                }
+                2 -> background = GradientDrawable().apply { setColor(0xFFFFFFFF.toInt()); cornerRadius = raio }
+                3 -> background = GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR, intArrayOf(0xFFF59E0B.toInt(), 0xFFEC4899.toInt()),
+                ).apply { cornerRadius = raio }
+                4 -> pintarNeon(FUNDO_NEON, false, 16)
+                else -> background = GradientDrawable().apply { setColor(SUPERFICIE2); cornerRadius = raio }
+            }
+            val coluna = LinearLayout(contexto).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+            }
+            val corTexto = if (estilo == 2) 0xFF0F172A.toInt() else if (estilo == 1 || estilo == 5) TEXTO else android.graphics.Color.WHITE
+            val simbolo = TextView(contexto).apply {
+                text = d.icone
+                textSize = if (estilo == 5) 56f else 40f
+                gravity = Gravity.CENTER
+                if (estilo == 1) {
+                    // Só o contorno: o símbolo sem cor
+                    val cinza = android.graphics.Paint()
+                    cinza.colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(0f) })
+                    setLayerType(android.view.View.LAYER_TYPE_HARDWARE, cinza)
+                }
+            }
+            coluna.addView(simbolo)
+            coluna.addView(TextView(contexto).apply {
+                text = d.titulo.uppercase()
+                typeface = resources.getFont(R.font.anton)
+                letterSpacing = 0.04f
+                textSize = 15f
+                gravity = Gravity.CENTER
+                setTextColor(corTexto)
+                setPadding(0, contexto.dp(4), 0, 0)
+            })
+            addView(coluna, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            if (emUso) {
+                addView(TextView(contexto).apply {
+                    text = "EM USO"
+                    textSize = 9.5f
+                    setTextColor(0xFF1A0D00.toInt())
+                    typeface = android.graphics.Typeface.DEFAULT_BOLD
+                    setPadding(contexto.dp(7), contexto.dp(3), contexto.dp(7), contexto.dp(3))
+                    background = GradientDrawable().apply { setColor(ACENTO); cornerRadius = contexto.dp(8).toFloat() }
+                }, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
+                    setMargins(0, contexto.dp(8), contexto.dp(8), 0)
+                })
+            }
+        }
+    }
+
     private fun cartao(contexto: android.content.Context, d: Desporto, aoTocar: () -> Unit): FrameLayout {
+        if (Paleta.estiloIcones != 0) return cartaoSimbolo(contexto, d, aoTocar)
         val emUso = d == atual
         return FrameLayout(contexto).apply {
             tag = "desporto-${d.name}"

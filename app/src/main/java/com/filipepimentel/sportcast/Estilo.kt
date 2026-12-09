@@ -24,11 +24,41 @@ import kotlin.math.roundToInt
 
 /** Cores e peças de ecrã usadas em toda a aplicação. */
 
-const val FUNDO = 0xFF0B1020.toInt()
-const val SUPERFICIE = 0xFF141B2D.toInt()
-const val SUPERFICIE2 = 0xFF1C2540.toInt()
+/** Aspeto escolhido: modo (escuro, claro ou do sistema), estilo dos botões e dos ícones. */
+object Paleta {
+    var claro = false
+    /** 0 néon, 1 sólido, 2 vidro, 3 contorno. */
+    var estiloBotoes = 0
+    /** 0 imagens, 1 linha, 2 planos, 3 degradê, 4 néon, 5 símbolo grande. */
+    var estiloIcones = 0
+    /** Botões de golo: 0 texto, 1 logótipo com +1, 2 só o logótipo, 3 logótipo e nome. */
+    var golosLogo = 0
+
+    /** modo: 0 escuro, 1 claro, 2 como o telemóvel. */
+    fun aplicar(contexto: Context, d: Definicoes) {
+        claro = when (d.modo) {
+            1 -> true
+            2 -> (contexto.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) !=
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            else -> false
+        }
+        estiloBotoes = d.estiloBotoes
+        estiloIcones = d.estiloIcones
+        golosLogo = d.golosLogo
+    }
+}
+
+val FUNDO: Int get() = if (Paleta.claro) 0xFFF1F5F9.toInt() else 0xFF0B1020.toInt()
+val SUPERFICIE: Int get() = if (Paleta.claro) 0xFFFFFFFF.toInt() else 0xFF141B2D.toInt()
+val SUPERFICIE2: Int get() = if (Paleta.claro) 0xFFFFFFFF.toInt() else 0xFF1C2540.toInt()
 const val ACENTO = 0xFFFF7A1A.toInt()
-const val TEXTO_SUAVE = 0xFF8A94AD.toInt()
+val TEXTO_SUAVE: Int get() = if (Paleta.claro) 0xFF475569.toInt() else 0xFF8A94AD.toInt()
+/** Texto principal, secundário e terciário das janelas. */
+val TEXTO: Int get() = if (Paleta.claro) 0xFF0F172A.toInt() else 0xFFF4F6FB.toInt()
+val TEXTO2: Int get() = if (Paleta.claro) 0xFF475569.toInt() else 0xFF94A3B8.toInt()
+val TEXTO3: Int get() = if (Paleta.claro) 0xFF334155.toInt() else 0xFFCBD5E1.toInt()
+/** Fundo transparente das páginas de opções. */
+val FUNDO_PAGINA: Int get() = if (Paleta.claro) 0xB8F1F5F9.toInt() else 0x9E141B2D.toInt()
 /** Vidro: botões translúcidos sobre a imagem da câmara. */
 const val ESCURO = 0x99141B2D.toInt()
 const val VERMELHO = 0xFFDC2626.toInt()
@@ -49,7 +79,7 @@ fun View.pintar(cor: Int, raio: Int = 10) {
     background = GradientDrawable().apply {
         setColor(cor)
         cornerRadius = context.dp(raio).toFloat()
-        setStroke(context.dp(1), 0x24FFFFFF)
+        setStroke(context.dp(1), if (Paleta.claro) 0x33000000 else 0x24FFFFFF)
     }
 }
 
@@ -59,6 +89,25 @@ const val FUNDO_NEON = 0xFF0A0812.toInt()
 
 fun View.pintarNeon(fundo: Int = FUNDO_NEON, ouro: Boolean = false, raio: Int = 14) {
     val r = context.dp(raio).toFloat()
+    if (Paleta.estiloBotoes != 0) {
+        // Outros estilos de botão; o estado (verde, vermelho) continua a notar-se
+        val estado = fundo != FUNDO_NEON
+        val d = GradientDrawable().apply { cornerRadius = r }
+        when (Paleta.estiloBotoes) {
+            1 -> d.setColor(if (ouro) 0xFFF59E0B.toInt() else if (estado) fundo else 0xFF2563EB.toInt())
+            2 -> {
+                d.setColor(if (ouro) 0x99FACC15.toInt() else if (estado) (fundo and 0x00FFFFFF) or 0x99000000.toInt() else 0x33FFFFFF)
+                d.setStroke(context.dp(1), 0x99FFFFFF.toInt())
+            }
+            else -> {
+                d.setColor(if (estado) (fundo and 0x00FFFFFF) or 0x55000000 else 0x00000000)
+                d.setStroke(context.dp(2), if (ouro) 0xFFFACC15.toInt() else if (estado) fundo else 0xFF38BDF8.toInt())
+            }
+        }
+        background = d
+        (this as? TextView)?.setTextColor(if (ouro && Paleta.estiloBotoes == 1) 0xFF1A0E00.toInt() else Color.WHITE)
+        return
+    }
     val borda = GradientDrawable(
         GradientDrawable.Orientation.TL_BR,
         if (ouro) intArrayOf(0xFFFFF3A0.toInt(), 0xFFFF8A00.toInt())
@@ -158,7 +207,8 @@ fun Context.coluna(alinhamento: Int, vararg filhos: View) = LinearLayout(this).a
 }
 
 /** Aspeto das janelas de opções. */
-class ContextoDeJanela(base: Context) : ContextThemeWrapper(base, R.style.SportCast_Dialogo)
+class ContextoDeJanela(base: Context) :
+    ContextThemeWrapper(base, if (Paleta.claro) R.style.SportCast_DialogoClaro else R.style.SportCast_Dialogo)
 
 fun Context.temaDeJanela() = ContextoDeJanela(this)
 
@@ -343,7 +393,7 @@ fun Context.cabecalho(icone: Int, texto: String) = LinearLayout(this).apply {
     addView(TextView(context).apply {
         text = texto
         textSize = 20f
-        setTextColor(0xFFF4F6FB.toInt())
+        setTextColor(TEXTO)
     })
 }
 
@@ -361,7 +411,7 @@ fun android.app.Dialog.ecraTodo() {
         w.addFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
         w.statusBarColor = android.graphics.Color.TRANSPARENT
         w.navigationBarColor = android.graphics.Color.TRANSPARENT
-        w.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0x9E141B2D.toInt()))
+        w.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(FUNDO_PAGINA))
         w.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
         // O conteúdo não fica por baixo da câmara/entalhe nem da barra de estado (era o recorte no topo)
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(w.decorView) { v, insets ->
@@ -384,3 +434,33 @@ fun android.app.Dialog.mostrarEcraTodo() {
 }
 
 fun AlertDialog.Builder.mostrarEcraTodo(): AlertDialog = create().also { it.mostrarEcraTodo() }
+
+/** Botão de golo: texto (como antes) ou o logótipo do clube, conforme o modo escolhido. */
+fun TextView.golosComLogo(modo: Int, equipa: Equipa, pontuar: String) {
+    if (modo == 0) {
+        text = "$pontuar\n${equipa.nome}"
+        setCompoundDrawables(null, null, null, null)
+        return
+    }
+    val lado = context.dp(if (modo == 2) 72 else 48)
+    val imagem = Logotipos.redondo(equipa.logo) ?: android.graphics.Bitmap.createBitmap(160, 160, android.graphics.Bitmap.Config.ARGB_8888).also { b ->
+        val c = android.graphics.Canvas(b)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        p.color = equipa.cor or 0xFF000000.toInt()
+        c.drawCircle(80f, 80f, 78f, p)
+        p.color = corDoTexto(equipa.cor or 0xFF000000.toInt())
+        p.textSize = 90f
+        p.textAlign = android.graphics.Paint.Align.CENTER
+        p.isFakeBoldText = true
+        c.drawText(equipa.nome.take(1).uppercase(), 80f, 80f - (p.ascent() + p.descent()) / 2, p)
+    }
+    val d = android.graphics.drawable.BitmapDrawable(resources, imagem).apply { setBounds(0, 0, lado, lado) }
+    setCompoundDrawables(null, d, null, null)
+    compoundDrawablePadding = context.dp(4)
+    text = when (modo) {
+        1 -> pontuar
+        2 -> ""
+        else -> equipa.nome
+    }
+    contentDescription = "$pontuar ${equipa.nome}"
+}

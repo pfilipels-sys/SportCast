@@ -238,6 +238,7 @@ class MainActivity : ComponentActivity(), Acoes {
 
         memoria = Memoria(this)
         definicoes = memoria.carregar(jogo)
+        Paleta.aplicar(this, definicoes)
         equipas = ListaEquipas(this)
         destaques = Destaques(applicationContext)
         gravador = Gravador(applicationContext)
@@ -331,6 +332,7 @@ class MainActivity : ComponentActivity(), Acoes {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (recusada) return
+        if (definicoes.modo == 2) Paleta.aplicar(this, definicoes)
         val deitado = newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE
         if (deitado != ecra.deitado) {
             construirEcra(deitado)
@@ -1093,6 +1095,13 @@ class MainActivity : ComponentActivity(), Acoes {
             this, familia, jogo, definicoes, gravador.aGravar, textoDoZoom, ::mostrarCamaras,
             pedirLogoPatrocinio = { runCatching { escolherLogoPatrocinio.launch("image/*") } },
             aoGuardar = { mudouCamara ->
+                val antes = listOf(Paleta.claro, Paleta.estiloBotoes, Paleta.estiloIcones)
+                Paleta.aplicar(this, definicoes)
+                val mudouAspeto = antes != listOf(Paleta.claro, Paleta.estiloBotoes, Paleta.estiloIcones)
+                if (mudouAspeto && !gravador.aGravar) {
+                    construirEcra(resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
+                    religarCamara()
+                }
                 mudou()
                 if (mudouCamara && !gravador.aGravar) {
                     aplicarProporcao()
@@ -1170,7 +1179,7 @@ class MainActivity : ComponentActivity(), Acoes {
         e.botaoOpcoes.pintarNeon(if (comando.ligados > 0) VERDE else FUNDO_NEON)
 
         for ((botao, equipa) in listOf(e.golosCasa to jogo.casa, e.golosFora to jogo.fora)) {
-            botao.text = "${e.textoDePontuar()}\n${equipa.nome}"
+            botao.golosComLogo(Paleta.golosLogo, equipa, e.textoDePontuar())
             botao.pintar(equipa.cor)
             botao.setTextColor(corDoTexto(equipa.cor))
         }

@@ -50,7 +50,7 @@ class EcraComando(
             typeface = Typeface.MONOSPACE
             letterSpacing = 0.2f
             gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
+            setTextColor(TEXTO)
         })
         conteudo.addView(TextView(contexto).apply {
             text = "No outro telemóvel, abra a SportCast, toque em 📱 e escreva este código. " +

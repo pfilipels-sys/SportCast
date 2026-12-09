@@ -242,7 +242,7 @@ class EcraEquipas(
                 }
                 addView(TextView(contexto).apply {
                     text = if (e.nome.isEmpty()) e.sigla else "${e.sigla}\n${e.nome}"
-                    setTextColor(Color.WHITE)
+                    setTextColor(TEXTO)
                     textSize = 15f
                 }, contexto.margens())
             }

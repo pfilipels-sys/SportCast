@@ -27,7 +27,7 @@ class EcraDefinicoes(
 
         fun secao(texto: String) = pagina.addView(TextView(contexto).apply {
             text = texto
-            setTextColor(0xFF94A3B8.toInt())
+            setTextColor(TEXTO2)
             textSize = 12f
             setPadding(contexto.dp(4), contexto.dp(12), 0, contexto.dp(4))
         })
@@ -59,10 +59,10 @@ class EcraDefinicoes(
                 LinearLayout.LayoutParams(contexto.dp(52), contexto.dp(52)).apply { setMargins(0, 0, contexto.dp(12), 0) },
             )
             val textos = LinearLayout(contexto).apply { orientation = LinearLayout.VERTICAL }
-            textos.addView(TextView(contexto).apply { text = titulo; setTextColor(0xFFFFFFFF.toInt()); textSize = 16f })
-            textos.addView(TextView(contexto).apply { text = resumo; setTextColor(0xFF94A3B8.toInt()); textSize = 12f })
+            textos.addView(TextView(contexto).apply { text = titulo; setTextColor(TEXTO); textSize = 16f })
+            textos.addView(TextView(contexto).apply { text = resumo; setTextColor(TEXTO2); textSize = 12f })
             l.addView(textos, LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            l.addView(TextView(contexto).apply { text = "›"; setTextColor(0xFF94A3B8.toInt()); textSize = 22f })
+            l.addView(TextView(contexto).apply { text = "›"; setTextColor(TEXTO2); textSize = 22f })
             pagina.addView(l, LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply { setMargins(0, contexto.dp(4), 0, contexto.dp(4)) })

@@ -236,8 +236,15 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
         // A imagem do desporto no lugar do emoji; ao alto só a imagem, para poupar espaço
         botaoDesporto.text = ""
         botaoDesporto.contentDescription = novo.titulo
-        contexto.getDrawable(EcraDesportos.icone(novo))?.let {
-            botaoDesporto.imagemCentrada(it, 38)
+        if (Paleta.estiloIcones == 0) {
+            contexto.getDrawable(EcraDesportos.icone(novo))?.let {
+                botaoDesporto.imagemCentrada(it, 38)
+            }
+        } else {
+            botaoDesporto.setCompoundDrawablesRelative(null, null, null, null)
+            botaoDesporto.text = novo.icone
+            botaoDesporto.textSize = if (Paleta.estiloIcones == 5) 30f else 24f
+            botaoDesporto.gravity = Gravity.CENTER
         }
         botaoDesporto.compoundDrawablePadding = 0
         aplicarVisibilidade()

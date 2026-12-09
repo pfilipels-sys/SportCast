@@ -83,19 +83,7 @@ class EcraOpcoes(
             conteudo = c
         }
 
-        fun campos(rotulo: String, equipa: Equipa): Pair<EditText, EscolhaDeCor> {
-            caixa(Familia.JOGO)
-            conteudo.addView(contexto.titulo(rotulo))
-            val nome = contexto.campo(equipa.nome, "nome-$rotulo", Jogo.MAXIMO_NOME)
-            val cor = EscolhaDeCor(contexto, equipa.cor)
-            conteudo.addView(nome)
-            conteudo.addView(cor.vista)
-            return nome to cor
-        }
-        val casa = campos("Equipa da casa", jogo.casa)
-        val fora = campos("Equipa de fora", jogo.fora)
-
-        caixa(Familia.JOGO)
+        caixa(Familia.MARCADOR)
         conteudo.addView(contexto.titulo("Tempo inicial (minutos : segundos)"))
         fun numero(valor: Int, marca: String) = EditText(contexto).apply {
             setText(valor.toString())
@@ -109,6 +97,18 @@ class EcraOpcoes(
         val minutosAoAbrir = minutos.text.toString()
         val segundosAoAbrir = segundos.text.toString()
         conteudo.addView(contexto.linha(minutos, TextView(contexto).apply { text = ":" }, segundos))
+
+        fun campos(rotulo: String, equipa: Equipa): Pair<EditText, EscolhaDeCor> {
+            caixa(Familia.MARCADOR)
+            conteudo.addView(contexto.titulo(rotulo))
+            val nome = contexto.campo(equipa.nome, "nome-$rotulo", Jogo.MAXIMO_NOME)
+            val cor = EscolhaDeCor(contexto, equipa.cor)
+            conteudo.addView(nome)
+            conteudo.addView(cor.vista)
+            return nome to cor
+        }
+        val casa = campos("Equipa da casa", jogo.casa)
+        val fora = campos("Equipa de fora", jogo.fora)
 
         caixa(Familia.MARCADOR)
         conteudo.addView(contexto.titulo("Posição do marcador"))
@@ -362,7 +362,8 @@ class EcraOpcoes(
                 janela?.dismiss()
             }
         }
-        if (familia == Familia.JOGO) pagina.addView(novo, contexto.margens())
+        // Novo jogo fica no topo da página do marcador
+        if (familia == Familia.MARCADOR) pagina.addView(novo, 0, contexto.margens())
 
         janela = AlertDialog.Builder(contexto)
             .setCustomTitle(contexto.cabecalho(familia.imagem(), familia.titulo))

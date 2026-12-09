@@ -68,14 +68,13 @@ class EcraDefinicoes(
             ).apply { setMargins(0, contexto.dp(4), 0, contexto.dp(4)) })
         }
 
-        secao("ATALHOS")
+        secao("OPÇÕES")
         linha("menu-equipas", R.drawable.menu_equipas, "Equipas e jogadores", "Criar e escolher equipas") { equipas() }
         linha(
             "menu-comando", R.drawable.menu_comando, "Comando noutro telemóvel",
             if (comandoLigado) "Ligado" else "Controlar o jogo à distância", comandoLigado,
         ) { comando() }
-        secao("OPÇÕES")
-        for (f in Familia.entries) linha("menu-${f.name}", f.imagem(), f.titulo, f.resumo) { abrir(f) }
+        for (f in Familia.entries.filter { it != Familia.JOGO }) linha("menu-${f.name}", f.imagem(), f.titulo, f.resumo) { abrir(f) }
 
         janela = AlertDialog.Builder(contexto)
             .setTitle("⚙ Definições")

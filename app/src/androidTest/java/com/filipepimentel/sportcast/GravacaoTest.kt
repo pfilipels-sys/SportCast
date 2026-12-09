@@ -434,7 +434,7 @@ class GravacaoTest {
         noDialogo("qualidade-1080").perform(scrollTo(), click())
         botaoDoDialogo(android.R.id.button1)
         SystemClock.sleep(3_000)
-        definicao("JOGO")
+        definicao("MARCADOR")
         noDialogo("nome-Equipa da casa").perform(scrollTo(), replaceText("BENFICA"))
         noDialogo("nome-Equipa de fora").perform(scrollTo(), replaceText("SPORTING"))
         noDialogo("minutos").perform(scrollTo(), replaceText("12"))

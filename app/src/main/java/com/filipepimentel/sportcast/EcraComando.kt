@@ -20,6 +20,7 @@ class EcraComando(
     private val comando: ComandoRemoto,
     private val aoLigar: (String) -> Unit,
     private val aoFechar: () -> Unit,
+    private val aoDemonstrar: () -> Unit = {},
 ) {
     private var estado: TextView? = null
 
@@ -74,6 +75,17 @@ class EcraComando(
                     janela?.dismiss()
                     aoLigar(escrito)
                 }
+            },
+            contexto.margens(),
+        )
+        conteudo.addView(contexto.titulo("Modo de demonstração"))
+        conteudo.addView(TextView(contexto).apply {
+            text = "Experimente todas as funções do comando sem outro telemóvel e sem gravar."
+        })
+        conteudo.addView(
+            contexto.botao("Entrar na demonstração", "comando-demonstracao", ACENTO) {
+                janela?.dismiss()
+                aoDemonstrar()
             },
             contexto.margens(),
         )

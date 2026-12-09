@@ -885,10 +885,10 @@ class MainActivity : ComponentActivity(), Acoes {
 
     override fun comando() {
         comando.receber()
-        ecraComando = EcraComando(this, comando, ::comandarOutro) {
+        ecraComando = EcraComando(this, comando, ::comandarOutro, {
             ecraComando = null
             ecraInteiro()
-        }.also { it.mostrar() }
+        }, ::demonstracao).also { it.mostrar() }
         atualizar()
     }
 
@@ -912,13 +912,18 @@ class MainActivity : ComponentActivity(), Acoes {
         }
     }
 
-    private fun comandarOutro(codigo: String) {
+    /** Demonstração do comando: abre a página do comando com um jogo simulado. */
+    private fun demonstracao() = entrarNoComando { comando.demonstrar() }
+
+    private fun comandarOutro(codigo: String) = entrarNoComando { comando.comandar(codigo) }
+
+    private fun entrarNoComando(abrir: () -> Unit) {
         if (gravador.aGravar) {
             mostrarAviso("Pare primeiro a gravação.")
             return
         }
         comando.terminar()
-        comando.comandar(codigo)
+        abrir()
         relogio.removeCallbacks(ligacao)
         aLigar = false
         fornecedor?.unbindAll()

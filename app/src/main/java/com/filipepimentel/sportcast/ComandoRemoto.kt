@@ -110,6 +110,19 @@ class ComandoRemoto(
         }
     }
 
+    /** Demonstração: o comando funciona sozinho, com um jogo simulado e sem ligação a nenhuma câmara. */
+    @SuppressLint("JavascriptInterface")
+    fun demonstrar() {
+        fechar()
+        consola = novaPagina().apply {
+            tag = "consola-comando"
+            addJavascriptInterface(PonteConsola(), "Ponte")
+            fitsSystemWindows = true
+            raiz.addView(this, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            loadUrl("${ORIGEM}comando.html?demo=1")
+        }
+    }
+
     fun fechar() {
         consola?.let(::destruir)
         consola = null

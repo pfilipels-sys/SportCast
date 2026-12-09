@@ -299,7 +299,103 @@
     Ponte.sair();
   });
 
-  if (typeof Peer === 'undefined') {
+
+  // ---------- Modo de demonstração: o comando funciona sozinho, sem câmara ----------
+  var DEMO = new URLSearchParams(location.search).get('demo') === '1';
+  var DESPORTOS = {
+    ANDEBOL:  { t: 'Andebol', tipo: 'GOLOS', partes: ['1ª PARTE', '2ª PARTE'], pen: '⏱ +2 Min', faltas: false, dest: ['7 metros', 'Golo bonito', 'Defesa'], acoes: [['goal','Golo'],['penalty','2min'],['yellow','Amarelo'],['red','Vermelho']] },
+    FUTEBOL:  { t: 'Futebol', tipo: 'GOLOS', partes: ['1ª PARTE', '2ª PARTE'], pen: '', faltas: false, dest: ['Golo', 'Defesa', 'Jogada'], acoes: [['goal','Golo'],['yellow','Amarelo'],['red','Vermelho']] },
+    HOQUEI_PATINS: { t: 'Hóquei em patins', tipo: 'GOLOS', partes: ['1ª PARTE', '2ª PARTE'], pen: '⏱ +2 Min', faltas: true, dest: ['Golo', 'Defesa'], acoes: [['goal','Golo'],['penalty','2min'],['foul','Falta'],['yellow','Amarelo'],['red','Vermelho']] },
+    BASQUETEBOL: { t: 'Basquetebol', tipo: 'BASQUETE', partes: ['1º PERÍODO', '2º PERÍODO', '3º PERÍODO', '4º PERÍODO'], pen: '', faltas: true, dest: ['Cesto', 'Afundanço'], acoes: [['goal','+1'],['goal2','+2'],['goal3','+3'],['foul','Falta']] },
+    VOLEIBOL: { t: 'Voleibol', tipo: 'VOLEI', partes: ['SET 1'], pen: '', faltas: false, dest: ['Ponto', 'Bloco'], acoes: [['goal','Ponto']] },
+    TENIS:    { t: 'Ténis', tipo: 'TENIS', partes: ['SET 1'], pen: '', faltas: false, dest: ['Ace', 'Winner'], acoes: [['goal','Ponto']] },
+    TREINO:   { t: 'Treino', tipo: 'TREINO', partes: ['TREINO'], pen: '', faltas: false, dest: ['Boa execução'], acoes: [] }
+  };
+  var JOGADORES = [{ n: '1', name: 'Diogo Ferreira' }, { n: '7', name: 'Rui Marques' }, { n: '9', name: 'Tiago Almeida' }, { n: '10', name: 'Pedro Costa' }];
+  var JOGADORES_FORA = [{ n: '1', name: 'André Sousa' }, { n: '5', name: 'João Pinto' }, { n: '8', name: 'Miguel Reis' }];
+
+  function iniciarDemo() {
+    var d = { desporto: 'ANDEBOL', casa: 0, fora: 0, faltasC: 0, faltasF: 0, penC: [], penF: [], seg: 0, corre: false, parte: 0, grava: false, destaque: false, stats: {}, hist: [] };
+    var seletor = document.createElement('select');
+    seletor.style.cssText = 'background:#1e293b;color:#fff;border:1px solid #475569;border-radius:10px;padding:6px;font-size:13px';
+    Object.keys(DESPORTOS).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = DESPORTOS[k].t; seletor.appendChild(o); });
+    seletor.addEventListener('change', function () {
+      var antes = d; d = novo(seletor.value, antes); ultimaLista = ''; estado = {}; publicar();
+    });
+    var faixa = document.createElement('div');
+    faixa.style.cssText = 'background:#7c3aed;border-radius:12px;padding:8px 12px;font-weight:800;font-size:13px;display:flex;gap:8px;align-items:center;justify-content:space-between';
+    var texto = document.createElement('span'); texto.textContent = '🎮 DEMONSTRAÇÃO · nada é gravado';
+    faixa.appendChild(texto); faixa.appendChild(seletor);
+    document.body.insertBefore(faixa, document.body.firstChild);
+    ligacao('● Demonstração', true);
+
+    function novo(chave, antes) {
+      return { desporto: chave, casa: 0, fora: 0, faltasC: 0, faltasF: 0, penC: [], penF: [], seg: 0, corre: false, parte: 0, grava: antes.grava, destaque: false, stats: {}, hist: [] };
+    }
+    function st(lado, n) { var k = (lado === 'home' ? 'CASA' : 'FORA') + '|' + n; return d.stats[k] || (d.stats[k] = [0, 0, 0, 0, 0]); }
+
+    function publicar() {
+      var c = DESPORTOS[d.desporto];
+      var porSets = c.tipo === 'VOLEI' || c.tipo === 'TENIS';
+      mostrar({
+        homeName: 'CASFM', awayName: 'AGI', homeColor: '#1d4ed8', awayColor: '#dc2626',
+        homeScore: d.casa, awayScore: d.fora, homeColumns: [String(d.casa)], awayColumns: [String(d.fora)],
+        periodLabel: c.partes[d.parte % c.partes.length], sport: d.desporto, sportTitle: c.t + ' (demo)', scoreType: c.tipo,
+        hasClock: !porSets, hasPenalties: !!c.pen, penaltyLabel: c.pen, hasFouls: c.faltas,
+        homeFouls: d.faltasC, awayFouls: d.faltasF, penaltyText: "2'",
+        homePenalties: d.penC, awayPenalties: d.penF, setHistory: '', highlightTypes: c.dest,
+        elapsedSeconds: d.seg, clockRunning: d.corre, isRecording: d.grava, highlightReady: d.grava, highlightPending: d.destaque,
+        playerActions: c.acoes.map(function (a) { return { kind: a[0], label: a[1] }; }),
+        playerStats: d.stats, canUndoPlayer: d.hist.length > 0,
+        homeLogo: '', awayLogo: '', homePlayers: JOGADORES, awayPlayers: JOGADORES_FORA
+      });
+    }
+    function pontos(lado, x) {
+      if (lado === 'home') d.casa = Math.max(0, d.casa + x); else d.fora = Math.max(0, d.fora + x);
+    }
+    setInterval(function () {
+      var mudou = false;
+      if (d.corre) { d.seg++; mudou = true; d.penC = d.penC.map(function (x) { return x - 1; }).filter(function (x) { return x > 0; }); d.penF = d.penF.map(function (x) { return x - 1; }).filter(function (x) { return x > 0; }); }
+      if (mudou) publicar();
+    }, 1000);
+
+    conn = { open: true, send: function (m) {
+      var p = m.payload || {}, c = DESPORTOS[d.desporto], l = p.team;
+      switch (m.action) {
+        case 'goal': pontos(l, p.delta); break;
+        case 'foul': if (l === 'home') d.faltasC = Math.max(0, d.faltasC + p.delta); else d.faltasF = Math.max(0, d.faltasF + p.delta); break;
+        case 'penalty': if (l === 'home') d.penC.push(120); else d.penF.push(120); d.corre = false; break;
+        case 'toggleClock': d.corre = !d.corre; break;
+        case 'cyclePeriod': d.parte++; d.seg = 0; d.corre = false; break;
+        case 'toggleRecording': d.grava = !d.grava; break;
+        case 'toggleServe': break;
+        case 'highlight': d.destaque = true; publicar(); setTimeout(function () { d.destaque = false; publicar(); }, 2500); return;
+        case 'player':
+          var e = st(l, p.number), k = p.kind;
+          if (k === 'goal' || k === 'goal2' || k === 'goal3') { var x = k === 'goal2' ? 2 : k === 'goal3' ? 3 : 1; pontos(l, x); e[0] += x; d.hist.push([l, p.number, k, x]); }
+          else if (k === 'penalty') { if (l === 'home') d.penC.push(120); else d.penF.push(120); e[1]++; d.hist.push([l, p.number, k, 1]); }
+          else if (k === 'foul') { if (l === 'home') d.faltasC++; else d.faltasF++; e[4]++; d.hist.push([l, p.number, k, 1]); }
+          else if (k === 'yellow') { e[2]++; d.hist.push([l, p.number, k, 1]); }
+          else if (k === 'red') { e[3]++; d.hist.push([l, p.number, k, 1]); }
+          break;
+        case 'undoLast':
+          var a = d.hist.pop(); if (!a) break;
+          var s2 = st(a[0], a[1]);
+          if (a[2].indexOf('goal') === 0) { pontos(a[0], -a[3]); s2[0] = Math.max(0, s2[0] - a[3]); }
+          else if (a[2] === 'penalty') { (a[0] === 'home' ? d.penC : d.penF).pop(); s2[1] = Math.max(0, s2[1] - 1); }
+          else if (a[2] === 'foul') { if (a[0] === 'home') d.faltasC = Math.max(0, d.faltasC - 1); else d.faltasF = Math.max(0, d.faltasF - 1); s2[4] = Math.max(0, s2[4] - 1); }
+          else if (a[2] === 'yellow') s2[2] = Math.max(0, s2[2] - 1);
+          else if (a[2] === 'red') s2[3] = Math.max(0, s2[3] - 1);
+          break;
+      }
+      publicar();
+    } };
+    publicar();
+  }
+
+  if (DEMO) {
+    iniciarDemo();
+  } else if (typeof Peer === 'undefined') {
     ligacao('Ligação indisponível', false);
   } else {
     peer = new Peer();

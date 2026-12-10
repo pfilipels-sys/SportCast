@@ -18,12 +18,24 @@
   .logo { width: 58px; height: 58px; border-radius: 50%; margin: 0 auto; border: 3px solid #34d399; background: #1e293b center/cover no-repeat;
     display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 24px; }
   .nome { font-weight: 800; font-size: 14px; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .centro { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .centro { display: flex; align-items: center; justify-content: center; gap: 18px; }
   .golos { font-size: 38px; font-weight: 900; line-height: 1; min-width: 28px; text-align: center; }
   .golos.varios { font-size: 20px; letter-spacing: 1px; }
-  .meio { background: #050a14; border: 1px solid #223; border-radius: 18px; padding: 10px 12px; text-align: center; }
-  .parte { display: inline-block; font-size: 12px; font-weight: 800; background: #1e293b; border-radius: 8px; padding: 4px 8px; vertical-align: middle; }
-  .tempo { display: inline-block; font-size: 38px; font-weight: 900; font-family: monospace; color: #34d399; vertical-align: middle; margin-left: 6px; }
+  .meio { text-align: center; min-width: 0; }
+  .relogiolinha { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 12px;
+    background: #050a14; border: 1px solid #223; border-radius: 18px; padding: 10px; }
+  .lado-rel { padding: 20px 4px; font-size: 17px; background: #991b1b; border-radius: 16px; }
+  .lado-rel.iniciar { background: #059669; border: none; }
+  .golo { position: relative; height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    border-radius: 18px; padding: 6px; }
+  .golo.on { background: #2b3a6b; border: 2px solid #ff9a4a; }
+  .golo .mais { position: absolute; top: 6px; right: 8px; background: #ff7a1a; color: #1a0d00; border-radius: 10px; padding: 2px 7px; font-size: 12px; font-weight: 900; }
+  .golo .mini { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #fff; background: #1e293b center/cover no-repeat;
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; }
+  .golo .gn { font-size: 12px; }
+  #anular { color: #ff9a4a; font-size: 12px; line-height: 1.25; padding: 8px 6px; width: 76px; align-self: stretch; }
+  .parte { display: inline-block; cursor: pointer; font-size: 12px; font-weight: 800; background: #1e293b; border-radius: 8px; padding: 4px 8px; vertical-align: middle; }
+  .tempo { font-size: 38px; font-weight: 900; font-family: monospace; color: #34d399; margin-top: 4px; }
   .historico { font-size: 12px; font-weight: 800; color: #e2e8f0; min-height: 0; font-family: monospace; }
   .excl { font-size: 11px; color: #facc15; font-weight: 800; min-height: 14px; margin-top: 2px; }
   button { padding: 12px 8px; border-radius: 14px; border: 1px solid rgba(255,255,255,.12);
@@ -32,11 +44,7 @@
   button:disabled { opacity: .45; }
   .grandes { padding: 12px 22px; font-size: 17px; margin: 3px; }
   .iniciar { background: #059669; border: none; }
-  .linha { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
-  .abas { background: #050a14; border-radius: 999px; padding: 5px; display: flex; }
-  .abas button { border: none; background: transparent; color: #94a3b8; border-radius: 999px; padding: 10px 18px; }
-  .abas button.on { background: #059669; color: #fff; }
-  #gravar { background: #991b1b; font-size: 16px; padding: 12px 16px; }
+  .linha { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: stretch; margin-top: 12px; }
   .titulo { margin: 6px 4px 0; font-size: 20px; font-weight: 800; }
   .sub { margin: 2px 4px 0; font-size: 13px; color: #94a3b8; }
   .cartao { background: #0f1729; border: 1px solid #1e293b; border-radius: 22px; padding: 12px; margin-top: 10px; }
@@ -55,7 +63,7 @@
   .vazio { margin: 12px 4px; color: #94a3b8; font-size: 14px; }
   #tipos { display: none; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
   .rodape { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
-  @media (orientation: landscape) { .tempo { font-size: 30px; } body { padding: 8px 14px; } }
+  @media (orientation: landscape) { .tempo { font-size: 30px; } .lado-rel { padding: 14px 4px; } body { padding: 8px 14px; } }
 </style>
 </head>
 <body>
@@ -66,19 +74,23 @@
       <div class="equipa"><div class="logo" id="homeLogo"></div><div class="nome" id="homeName">CASA</div></div>
       <div class="centro">
         <div><div class="golos" id="homeScore">0</div><div class="excl" id="homePens"></div></div>
-        <div class="meio">
-          <div><span class="parte" id="periodo">1ª PARTE</span><span class="tempo" id="tempo">00:00</span></div>
-          <div class="historico" id="historico"></div>
-          <div style="margin-top:6px"><button class="grandes iniciar" id="relogio" data-acao="toggleClock">▶ Iniciar</button><button class="grandes" id="parteBtn" data-acao="cyclePeriod">Parte ↻</button></div>
-        </div>
         <div><div class="golos" id="awayScore">0</div><div class="excl" id="awayPens"></div></div>
       </div>
       <div class="equipa"><div class="logo" id="awayLogo" style="border-color:#38bdf8"></div><div class="nome" id="awayName">FORA</div></div>
     </div>
-    <div class="linha">
-      <div class="abas" id="abas"><button id="abaCasa" class="on">Casa</button><button id="abaFora">Fora</button></div>
-      <button class="grandes" id="gravar" data-acao="toggleRecording">⏺ Gravar</button>
-      <button id="anular" disabled>↶ Anular último</button>
+    <div class="relogiolinha">
+      <button class="lado-rel" id="gravar" data-acao="toggleRecording">⏺ Gravar</button>
+      <div class="meio">
+        <span class="parte" id="periodo" data-ciclo="1">1ª PARTE</span>
+        <div class="tempo" id="tempo">00:00</div>
+        <div class="historico" id="historico"></div>
+      </div>
+      <button class="lado-rel iniciar" id="relogio" data-acao="toggleClock">▶ Iniciar</button>
+    </div>
+    <div class="linha" id="linha">
+      <button class="golo on" id="abaCasa"><span class="mais">+1</span><span class="mini" id="casaLogo"></span><span class="gn">CASA</span></button>
+      <button id="anular" disabled>↶<br>Anular<br>último</button>
+      <button class="golo" id="abaFora"><span class="mais">+1</span><span class="mini" id="foraLogo"></span><span class="gn">FORA</span></button>
     </div>
   </div>
 
@@ -87,9 +99,6 @@
   <button id="servico" data-acao="toggleServe" style="display:none">🎾 Trocar serviço</button>
 
   <div id="plantel">
-    <div class="titulo" id="plantelTitulo">Plantel</div>
-    <div class="sub">Toque rápido nas ações de jogo ou disciplina por jogador</div>
-    <div id="equipaCartao"></div>
     <div id="jogadores"></div>
   </div>
 
@@ -162,31 +171,9 @@
     var acoes = s.playerActions || [];
     var jogadores = s[lado + 'Players'] || [];
     var porSets = s.scoreType === 'VOLEI' || s.scoreType === 'TENIS';
-    el('plantelTitulo').textContent = 'Plantel — ' + (s[lado + 'Name'] || '');
     var chave = [lado, JSON.stringify(acoes), JSON.stringify(jogadores), JSON.stringify(s.playerStats || {}), s.hasFouls, s.hasPenalties, porSets, s.scoreType, s[lado + 'Fouls'], s.penaltyLabel].join('#');
     if (chave === ultimaLista) return;
     ultimaLista = chave;
-
-    // Cartão da equipa: o que já havia (pontos, desfazer, exclusão, faltas)
-    var eq = el('equipaCartao');
-    eq.innerHTML = '';
-    var cartao = document.createElement('div');
-    cartao.className = 'cartao';
-    cartao.innerHTML = '<div class="jnome">Equipa</div>';
-    var linha = document.createElement('div');
-    linha.className = 'acoes';
-    var mais = s.scoreType === 'BASQUETE' ? [1, 2, 3] : [1];
-    mais.forEach(function (d) {
-      linha.appendChild(botao(porSets ? 'PONTO' : '+' + d, 'k-goal', function () { enviar('goal', { team: lado, delta: d }); }));
-    });
-    linha.appendChild(botao(porSets ? '↶ Desfazer' : '-1', '', function () { enviar('goal', { team: lado, delta: -1 }); }));
-    if (s.hasPenalties) linha.appendChild(botao(s.penaltyLabel || '⏱ +2 Min', 'k-penalty', function () { enviar('penalty', { team: lado }); }));
-    if (s.hasFouls) {
-      linha.appendChild(botao('＋ Falta (' + (s[lado + 'Fouls'] || 0) + ')', 'k-foul', function () { enviar('foul', { team: lado, delta: 1 }); }));
-      linha.appendChild(botao('－', '', function () { enviar('foul', { team: lado, delta: -1 }); }));
-    }
-    cartao.appendChild(linha);
-    eq.appendChild(cartao);
 
     var caixa = el('jogadores');
     caixa.innerHTML = '';
@@ -194,7 +181,7 @@
       if (!porSets) {
         var v = document.createElement('div');
         v.className = 'vazio';
-        v.textContent = 'Esta equipa não tem jogadores guardados: use os botões da equipa.';
+        v.textContent = 'Esta equipa não tem jogadores guardados: toque no botão da equipa para marcar golo.';
         caixa.appendChild(v);
       }
       return;
@@ -229,6 +216,10 @@
       var logo = el(l + 'Logo');
       if (s[l + 'Logo']) { logo.style.backgroundImage = 'url("' + s[l + 'Logo'] + '")'; logo.textContent = ''; }
       else { logo.style.backgroundImage = ''; logo.style.background = s[l + 'Color']; logo.textContent = String(s[l + 'Name'] || '?').charAt(0).toUpperCase(); }
+      var mini = el(l === 'home' ? 'casaLogo' : 'foraLogo');
+      if (s[l + 'Logo']) { mini.style.backgroundImage = 'url("' + s[l + 'Logo'] + '")'; mini.textContent = ''; }
+      else { mini.style.backgroundImage = ''; mini.style.background = s[l + 'Color']; mini.textContent = String(s[l + 'Name'] || '?').charAt(0).toUpperCase(); }
+      el(l === 'home' ? 'abaCasa' : 'abaFora').querySelector('.gn').textContent = String(s[l + 'Name'] || (l === 'home' ? 'CASA' : 'FORA')).toUpperCase();
       var colunas = s[l + 'Columns'];
       var marcador = el(l + 'Score');
       if (colunas && colunas.length > 1) {
@@ -243,12 +234,12 @@
       el(l + 'Score').style.display = treino ? 'none' : '';
     });
     document.querySelectorAll('.equipa').forEach(function (e) { e.style.display = treino ? 'none' : ''; });
-    el('abas').style.display = treino ? 'none' : '';
+    el('linha').style.display = treino ? 'none' : '';
     el('anular').style.display = treino ? 'none' : '';
     el('plantel').style.display = treino ? 'none' : '';
     el('servico').style.display = s.scoreType === 'TENIS' ? '' : 'none';
-    el('parteBtn').style.display = (porSets || treino) ? 'none' : '';
-    el('periodo').textContent = s.periodLabel;
+    el('periodo').dataset.ciclo = porSets ? '' : '1';
+    el('periodo').textContent = s.periodLabel + (porSets ? '' : ' ↻');
     el('periodo').style.display = treino ? 'none' : '';
     el('tempo').style.display = s.hasClock === false ? 'none' : '';
     el('historico').textContent = s.hasClock === false ? (s.setHistory || '') : '';
@@ -267,13 +258,15 @@
 
   function escolher(l) {
     lado = l;
-    el('abaCasa').className = l === 'home' ? 'on' : '';
-    el('abaFora').className = l === 'away' ? 'on' : '';
+    el('abaCasa').className = l === 'home' ? 'golo on' : 'golo';
+    el('abaFora').className = l === 'away' ? 'golo on' : 'golo';
     ultimaLista = '';
     desenharPlantel();
   }
-  el('abaCasa').addEventListener('click', function () { escolher('home'); });
-  el('abaFora').addEventListener('click', function () { escolher('away'); });
+  // Casa/Fora: marcam golo (+1) e mostram os jogadores dessa equipa
+  el('abaCasa').addEventListener('click', function () { escolher('home'); enviar('goal', { team: 'home', delta: 1 }); });
+  el('abaFora').addEventListener('click', function () { escolher('away'); enviar('goal', { team: 'away', delta: 1 }); });
+  el('periodo').addEventListener('click', function () { if (el('periodo').dataset.ciclo) enviar('cyclePeriod'); });
   el('anular').addEventListener('click', function () { enviar('undoLast'); });
 
   function ligar() {

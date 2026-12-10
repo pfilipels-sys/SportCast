@@ -283,12 +283,12 @@ fun Context.campo(valor: String, marca: String, maximo: Int, dica: String = "") 
     setSingleLine()
 }
 
-fun Activity.confirmar(titulo: String, texto: String, sim: String, aoFechar: () -> Unit, acao: () -> Unit) {
+fun Activity.confirmar(titulo: String, texto: String, sim: String, aoFechar: () -> Unit, nao: String = "Cancelar", acao: () -> Unit) {
     AlertDialog.Builder(this, R.style.SportCast_Dialogo)
         .setTitle(titulo)
         .setMessage(texto)
         .setPositiveButton(sim) { _, _ -> acao() }
-        .setNegativeButton("Cancelar", null)
+        .setNegativeButton(nao, null)
         .setOnDismissListener { aoFechar() }
         .mostrarFolha()
 }

@@ -199,6 +199,30 @@ class MainActivity : ComponentActivity(), Acoes {
         override fun handleOnBackPressed() = sairDoComando()
     }
 
+    private var aPerguntarSair = false
+    private val voltarGravando = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            if (!gravador.aGravar || comando.emModoComando) {
+                isEnabled = false
+                onBackPressedDispatcher.onBackPressed()
+                isEnabled = true
+                return
+            }
+            if (aPerguntarSair) return
+            aPerguntarSair = true
+            confirmar(
+                "⏺ Está a gravar",
+                "Se sair agora a gravação pára e o vídeo fica guardado. Quer mesmo sair?",
+                "Parar e sair",
+                { aPerguntarSair = false },
+                "Continuar a gravar",
+            ) {
+                if (gravador.aGravar) gravador.parar(jogo.nomeFicheiro())
+                finish()
+            }
+        }
+    }
+
     private val rodar = object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(id: Int) {}
         override fun onDisplayRemoved(id: Int) {}
@@ -259,6 +283,7 @@ class MainActivity : ComponentActivity(), Acoes {
         }
         ecraInteiro()
         onBackPressedDispatcher.addCallback(this, voltar)
+        onBackPressedDispatcher.addCallback(this, voltarGravando)
         contarDestaques()
 
         getSystemService(DisplayManager::class.java).registerDisplayListener(rodar, relogio)
@@ -989,7 +1014,7 @@ class MainActivity : ComponentActivity(), Acoes {
                 "Mudar para ${novo.titulo}?",
                 "O jogo em curso volta a zero (resultado, tempo, partes, faltas). " +
                     "Os nomes, as cores e os logótipos das equipas mantêm-se.",
-                "Mudar", ::ecraInteiro, mudar,
+                "Mudar", ::ecraInteiro, acao = mudar,
             )
         } else {
             mudar()

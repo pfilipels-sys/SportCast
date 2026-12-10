@@ -762,7 +762,7 @@ class GravacaoTest {
         onView(withTagValue(equalTo<Any>("tutorial-seguinte"))).inRoot(isDialog()).perform(click())
         onView(withTagValue(equalTo<Any>("tutorial-saltar"))).inRoot(isDialog()).perform(click())
         esperar("fechar o tutorial") { Tutorial.jaVisto(contexto) }
-        definicao("MARCADOR")
+        definicao("PERSONALIZACAO")
         noDialogo("tema-1").perform(scrollTo(), click())
         botaoDoDialogo(android.R.id.button1)
         esperar("guardar o estilo") { preferencias.getInt("tema-marcador", 0) == 1 }

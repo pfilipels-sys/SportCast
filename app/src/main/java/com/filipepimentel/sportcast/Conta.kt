@@ -145,27 +145,6 @@ object Conta {
         return passeCerta && nomeCerto
     }
 
-    /** E-mail da conta Google ligada a esta conta (vazio se nenhuma). */
-    fun googleLigado(c: Context): String = dados(c).getString("google", "").orEmpty()
-
-    fun ligarGoogle(c: Context, email: String) {
-        dados(c).edit().putString("google", Cofre.normalizar(email)).putBoolean("google_perguntado", true).commit()
-    }
-
-    fun googlePerguntado(c: Context) = dados(c).getBoolean("google_perguntado", false)
-
-    fun naoQuerGoogle(c: Context) {
-        dados(c).edit().putBoolean("google_perguntado", true).commit()
-    }
-
-    /** Entrar com a conta Google já ligada: só vale se o e-mail for o mesmo. */
-    fun entrarComGoogle(c: Context, email: String): Boolean {
-        val ligado = googleLigado(c)
-        if (!existe(c) || ligado.isEmpty() || Cofre.normalizar(email) != ligado) return false
-        abrirSessao()
-        return true
-    }
-
     /** Entrar com a impressão digital (já reconhecida pelo sistema). Só vale se o utilizador a ativou. */
     fun entrarComBiometria(c: Context): Boolean {
         if (!biometriaAtiva(c)) return false

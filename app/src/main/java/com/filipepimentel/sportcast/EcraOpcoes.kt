@@ -21,8 +21,9 @@ enum class Familia(val titulo: String, val icone: String, val resumo: String) {
     JOGO("Jogo", "🏆", "Equipas, cores e tempo inicial"),
     MARCADOR("Marcador", "📊", "Posição, emblema e patrocinador"),
     VIDEO("Vídeo e câmara", "🎥", "Proporção, qualidade, zoom e destaques"),
+    PERSONALIZACAO("Personalização", "🎨", "Modo, botões, ícones e estilos"),
     ACESSO("Acesso e segurança", "🔒", "Bloquear, palavra-passe e impressão digital"),
-    APLICACAO("Aplicação", "📱", "Botões e atualizações"),
+    APLICACAO("Aplicação", "📱", "Atualizações e licença"),
 }
 
 /** Janela com as opções de uma [Familia]. */
@@ -137,6 +138,34 @@ class EcraOpcoes(
             conteudo.addView(grupo)
             return { valores.getOrNull(botoes.indexOfFirst { it.isChecked })?.first ?: atual }
         }
+        // Personalização: o aspeto da aplicação, cada opção com uma prévia
+        caixa(Familia.PERSONALIZACAO)
+        conteudo.addView(contexto.titulo("Modo da aplicação"))
+        val modo = contexto.grelhaDePrevias(
+            conteudo, "modo", TipoDePrevia.MODO,
+            listOf("0" to "Escuro", "1" to "Claro", "2" to "Como o telemóvel"), definicoes.modo.toString(), 3,
+        )
+        caixa(Familia.PERSONALIZACAO)
+        conteudo.addView(contexto.titulo("Estilo dos botões do ecrã"))
+        val estiloBotoes = contexto.grelhaDePrevias(
+            conteudo, "estilo-botoes", TipoDePrevia.BOTOES,
+            listOf("0" to "Néon SportCast", "1" to "Sólido", "2" to "Vidro", "3" to "Contorno"), definicoes.estiloBotoes.toString(), 2,
+        )
+        caixa(Familia.PERSONALIZACAO)
+        conteudo.addView(contexto.titulo("Ícones na escolha de desportos"))
+        val estiloIcones = contexto.grelhaDePrevias(
+            conteudo, "estilo-icones", TipoDePrevia.ICONES,
+            listOf("0" to "Imagens", "1" to "Linha", "2" to "Planos", "3" to "Cor degradê", "4" to "Néon", "5" to "Só o símbolo, grande"),
+            definicoes.estiloIcones.toString(), 3,
+        )
+        caixa(Familia.PERSONALIZACAO)
+        conteudo.addView(contexto.titulo("Botões de marcar golo"))
+        val golosLogo = contexto.grelhaDePrevias(
+            conteudo, "golos-logo", TipoDePrevia.GOLO,
+            listOf("0" to "Texto (+1 GOLO)", "1" to "Logótipo do clube com +1", "2" to "Só o logótipo do clube", "3" to "Logótipo e nome do clube"),
+            definicoes.golosLogo.toString(), 2,
+        )
+        caixa(Familia.PERSONALIZACAO)
         conteudo.addView(contexto.titulo("Estilo do marcador no vídeo"))
         val tema = contexto.grelhaDeTemas(
             conteudo, "tema", TemaMarcador.NOMES.mapIndexed { i, nome -> i.toString() to nome },
@@ -171,11 +200,13 @@ class EcraOpcoes(
         ))
         conteudo.addView(estadoPatrocinio)
         desenharLogoPatrocinio()
-        conteudo.addView(contexto.titulo("Tema do rodapé"))
+        caixa(Familia.PERSONALIZACAO)
+        conteudo.addView(contexto.titulo("Tema do rodapé do patrocinador"))
         val patrocinioTema = contexto.grelhaDeTemas(
             conteudo, "patrocinio-tema", listOf("0" to "Néon SportCast", "1" to "Transparente (logótipo e texto)"),
             definicoes.patrocinioTema.toString(), rodape = true,
         )
+        caixa(Familia.MARCADOR)
         val patrocinioVelocidade = grupo(
             "Velocidade do texto", "patrocinio-vel",
             listOf("0" to "Lenta", "1" to "Normal", "2" to "Rápida"),
@@ -219,25 +250,6 @@ class EcraOpcoes(
         val destaques = escolha("Botão Destaque (10 s antes e 10 s depois)", "destaques-ligados", definicoes.destaques)
         caixa(Familia.APLICACAO)
         val avisarVersoes = escolha("Avisar quando houver uma versão nova para descarregar", "avisar-versoes", definicoes.avisarVersoes)
-        caixa(Familia.APLICACAO)
-        val modo = grupo(
-            "Modo da aplicação", "modo",
-            listOf("0" to "🌙 Escuro", "1" to "☀️ Claro", "2" to "📱 Como o telemóvel"), definicoes.modo.toString(), ativo = true,
-        )
-        val estiloBotoes = grupo(
-            "Estilo dos botões do ecrã", "estilo-botoes",
-            listOf("0" to "Néon SportCast", "1" to "Sólido", "2" to "Vidro", "3" to "Contorno"), definicoes.estiloBotoes.toString(), ativo = true,
-        )
-        val estiloIcones = grupo(
-            "Ícones na escolha de desportos", "estilo-icones",
-            listOf("0" to "Imagens", "1" to "Linha", "2" to "Planos", "3" to "Cor degradê", "4" to "Néon", "5" to "Só o símbolo, grande"),
-            definicoes.estiloIcones.toString(), ativo = true,
-        )
-        val golosLogo = grupo(
-            "Botões de marcar golo", "golos-logo",
-            listOf("0" to "Texto (+1 GOLO)", "1" to "Logótipo do clube com +1", "2" to "Só o logótipo do clube", "3" to "Logótipo e nome do clube"),
-            definicoes.golosLogo.toString(), ativo = true,
-        )
 
         val estadoLicenca = Licenca.estado(atividade)
         if (estadoLicenca !is Licenca.Estado.Desligada) {
@@ -302,7 +314,7 @@ class EcraOpcoes(
             ),
         )
 
-        caixa(Familia.APLICACAO)
+        caixa(Familia.PERSONALIZACAO)
         val textoTransparencia = TextView(contexto).apply { setPadding(0, contexto.dp(12), 0, 0) }
         val transparencia = android.widget.SeekBar(contexto).apply {
             tag = "transparencia-botoes"

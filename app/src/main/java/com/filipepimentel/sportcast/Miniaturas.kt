@@ -150,3 +150,166 @@ fun Context.grelhaDeTemas(
     pai.addView(grelha)
     return { escolhido }
 }
+
+/** Que opção de aparência uma prévia desenha. */
+enum class TipoDePrevia { MODO, BOTOES, ICONES, GOLO }
+
+/** Pequeno desenho de como fica uma opção de aparência. */
+private class PreviaOpcao(contexto: Context, private val tipo: TipoDePrevia, private val indice: Int) : View(contexto) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val r = RectF()
+    private val laranja = Color.rgb(255, 122, 26)
+
+    private fun caixa(c: Canvas, x: Float, y: Float, w: Float, h: Float, cor: Int, raio: Float) {
+        p.shader = null; p.style = Paint.Style.FILL; p.color = cor
+        r.set(x, y, x + w, y + h); c.drawRoundRect(r, raio, raio, p)
+    }
+
+    private fun linhaFina(c: Canvas, x: Float, y: Float, w: Float, h: Float, cor: Int, raio: Float, largura: Float = context.dp(2).toFloat()) {
+        p.shader = null; p.style = Paint.Style.STROKE; p.strokeWidth = largura; p.color = cor
+        r.set(x + largura / 2, y + largura / 2, x + w - largura / 2, y + h - largura / 2); c.drawRoundRect(r, raio, raio, p)
+        p.style = Paint.Style.FILL
+    }
+
+    private fun texto(c: Canvas, t: String, cx: Float, cy: Float, tam: Float, cor: Int) {
+        p.shader = null; p.style = Paint.Style.FILL; p.color = cor; p.textSize = tam
+        p.textAlign = Paint.Align.CENTER; p.isFakeBoldText = true
+        c.drawText(t, cx, cy - (p.ascent() + p.descent()) / 2, p)
+        p.isFakeBoldText = false
+    }
+
+    private fun circulo(c: Canvas, cx: Float, cy: Float, raio: Float, cor: Int) {
+        p.shader = null; p.style = Paint.Style.FILL; p.color = cor
+        c.drawCircle(cx, cy, raio, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = raio * 0.14f; p.color = Color.WHITE
+        c.drawCircle(cx, cy, raio, p)
+        p.style = Paint.Style.FILL
+    }
+
+    private fun botaoDe(c: Canvas, x: Float, y: Float, w: Float, h: Float, estilo: Int, rotulo: String, tam: Float, textoEscuro: Boolean = false) {
+        val raio = h * 0.32f
+        when (estilo) {
+            0 -> {
+                caixa(c, x, y, w, h, Color.rgb(10, 8, 18), raio)
+                p.style = Paint.Style.STROKE; p.strokeWidth = context.dp(2).toFloat()
+                p.shader = LinearGradient(x, y, x + w, y + h, intArrayOf(Color.rgb(255, 154, 31), Color.rgb(255, 79, 160), Color.rgb(106, 92, 255)), null, Shader.TileMode.CLAMP)
+                r.set(x, y, x + w, y + h); c.drawRoundRect(r, raio, raio, p)
+                p.shader = null; p.style = Paint.Style.FILL
+            }
+            1 -> caixa(c, x, y, w, h, laranja, raio)
+            2 -> { caixa(c, x, y, w, h, Color.argb(70, 255, 255, 255), raio); linhaFina(c, x, y, w, h, Color.argb(130, 255, 255, 255), raio, context.dp(1).toFloat()) }
+            else -> linhaFina(c, x, y, w, h, Color.WHITE, raio)
+        }
+        texto(c, rotulo, x + w / 2, y + h / 2, tam, if (estilo == 1 || textoEscuro) Color.rgb(26, 13, 0) else Color.WHITE)
+    }
+
+    override fun onDraw(c: Canvas) {
+        val w = width.toFloat(); val h = height.toFloat()
+        val raioFundo = context.dp(8).toFloat()
+        when (tipo) {
+            TipoDePrevia.MODO -> {
+                val escuro = Color.rgb(10, 16, 32); val claro = Color.rgb(241, 245, 249)
+                caixa(c, 0f, 0f, w, h, if (indice == 1) claro else escuro, raioFundo)
+                if (indice == 2) {
+                    c.save(); c.clipRect(w / 2, 0f, w, h); caixa(c, 0f, 0f, w, h, claro, raioFundo); c.restore()
+                }
+                caixa(c, w * 0.3f, h * 0.32f, w * 0.4f, h * 0.36f, laranja, h * 0.12f)
+            }
+            TipoDePrevia.BOTOES -> {
+                if (indice == 2) {
+                    p.shader = LinearGradient(0f, 0f, w, h, Color.rgb(107, 74, 58), Color.rgb(58, 70, 80), Shader.TileMode.CLAMP)
+                    r.set(0f, 0f, w, h); c.drawRoundRect(r, raioFundo, raioFundo, p); p.shader = null
+                } else caixa(c, 0f, 0f, w, h, Color.rgb(5, 7, 13), raioFundo)
+                botaoDe(c, w * 0.2f, h * 0.28f, w * 0.6f, h * 0.44f, indice, "GOLO", h * 0.2f)
+            }
+            TipoDePrevia.ICONES -> {
+                caixa(c, 0f, 0f, w, h, Color.rgb(5, 7, 13), raioFundo)
+                if (indice == 5) {
+                    texto(c, "⚽", w / 2, h / 2, h * 0.62f, Color.WHITE)
+                    return
+                }
+                val lado = h * 0.5f; val y = (h - lado) / 2
+                val xs = floatArrayOf(w * 0.5f - lado * 1.15f, w * 0.5f + lado * 0.15f)
+                val simbolos = arrayOf("⚽", "🎾")
+                for (k in 0..1) {
+                    val x = xs[k]; val raio = lado * 0.3f
+                    when (indice) {
+                        0 -> caixa(c, x, y, lado, lado, Color.rgb(43, 58, 107), raio)
+                        1 -> linhaFina(c, x, y, lado, lado, Color.WHITE, raio, context.dp(1).toFloat() * 1.5f)
+                        2 -> caixa(c, x, y, lado, lado, if (k == 0) laranja else Color.rgb(37, 99, 235), raio)
+                        3 -> {
+                            p.shader = LinearGradient(x, y, x + lado, y + lado,
+                                if (k == 0) Color.rgb(255, 176, 32) else Color.rgb(56, 189, 248),
+                                if (k == 0) Color.rgb(255, 61, 113) else Color.rgb(99, 102, 241), Shader.TileMode.CLAMP)
+                            r.set(x, y, x + lado, y + lado); c.drawRoundRect(r, raio, raio, p); p.shader = null
+                        }
+                        else -> {
+                            val cor = if (k == 0) laranja else Color.rgb(56, 189, 248)
+                            linhaFina(c, x - 1f, y - 1f, lado + 2f, lado + 2f, Color.argb(90, Color.red(cor), Color.green(cor), Color.blue(cor)), raio, context.dp(4).toFloat())
+                            linhaFina(c, x, y, lado, lado, cor, raio, context.dp(2).toFloat())
+                        }
+                    }
+                    texto(c, simbolos[k], x + lado / 2, y + lado / 2, lado * 0.6f, Color.WHITE)
+                }
+            }
+            TipoDePrevia.GOLO -> {
+                caixa(c, 0f, 0f, w, h, Color.rgb(5, 7, 13), raioFundo)
+                val verde = Color.rgb(5, 150, 105)
+                val bw = w * 0.74f; val bh = h * 0.5f; val x = (w - bw) / 2; val y = (h - bh) / 2
+                caixa(c, x, y, bw, bh, verde, bh * 0.3f)
+                val clube = Color.rgb(255, 122, 26)
+                when (indice) {
+                    0 -> texto(c, "+1 GOLO", w / 2, h / 2, bh * 0.42f, Color.WHITE)
+                    1 -> { circulo(c, x + bh * 0.55f, h / 2, bh * 0.3f, clube); texto(c, "+1", x + bw * 0.62f, h / 2, bh * 0.5f, Color.WHITE) }
+                    2 -> circulo(c, w / 2, h / 2, bh * 0.36f, clube)
+                    else -> { circulo(c, x + bh * 0.55f, h / 2, bh * 0.3f, clube); texto(c, "SCP", x + bw * 0.62f, h / 2, bh * 0.42f, Color.WHITE) }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Grelha de escolhas de aparência, cada uma com uma pequena prévia. Cada mosaico tem a etiqueta "$marca-$valor".
+ * Devolve a função que dá o valor escolhido.
+ */
+fun Context.grelhaDePrevias(
+    pai: LinearLayout, marca: String, tipo: TipoDePrevia, itens: List<Pair<String, String>>, atual: String, colunas: Int,
+): () -> String {
+    var escolhido = atual
+    val grelha = GridLayout(this).apply { columnCount = colunas }
+    val mosaicos = mutableListOf<Pair<String, LinearLayout>>()
+    fun pintarTodos() {
+        for ((valor, m) in mosaicos) {
+            m.background = GradientDrawable().apply {
+                setColor(SUPERFICIE2)
+                cornerRadius = dp(14).toFloat()
+                setStroke(dp(2), if (valor == escolhido) 0xFFFF9A1F.toInt() else 0xFF334155.toInt())
+            }
+        }
+    }
+    itens.forEachIndexed { i, (valor, nome) ->
+        val m = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(6), dp(6), dp(6), dp(6))
+            tag = "$marca-$valor"
+            isClickable = true
+            addView(PreviaOpcao(this@grelhaDePrevias, tipo, valor.toIntOrNull() ?: i),
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(56)))
+            addView(TextView(this@grelhaDePrevias).apply {
+                text = nome; textSize = 11f; gravity = Gravity.CENTER
+                setTextColor(0xFFE2E8F0.toInt())
+                setPadding(0, dp(4), 0, 0)
+            })
+            setOnClickListener { escolhido = valor; pintarTodos() }
+        }
+        mosaicos.add(valor to m)
+        grelha.addView(m, GridLayout.LayoutParams(
+            GridLayout.spec(GridLayout.UNDEFINED, 1f), GridLayout.spec(GridLayout.UNDEFINED, 1f),
+        ).apply { width = 0; setMargins(dp(3), dp(3), dp(3), dp(3)) })
+    }
+    pintarTodos()
+    pai.addView(grelha)
+    return { escolhido }
+}

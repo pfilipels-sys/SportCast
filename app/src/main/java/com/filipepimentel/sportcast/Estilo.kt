@@ -370,6 +370,7 @@ fun Familia.imagem() = when (this) {
     Familia.MARCADOR -> R.drawable.menu_marcador
     Familia.VIDEO -> R.drawable.menu_video
     Familia.ACESSO -> R.drawable.menu_acesso
+    Familia.PERSONALIZACAO -> R.drawable.menu_personalizacao
     Familia.APLICACAO -> R.drawable.menu_aplicacao
 }
 

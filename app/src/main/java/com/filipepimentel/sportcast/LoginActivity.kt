@@ -169,6 +169,25 @@ class LoginActivity : Activity() {
 
         if (!criar) {
             coluna.addView(TextView(this).apply {
+                text = "ou"
+                setTextColor(0xFF94A3B8.toInt())
+                textSize = 12f
+                gravity = Gravity.CENTER
+                setPadding(0, dp(14), 0, dp(10))
+            })
+            val google = botao("Entrar com Google", "login-google", Color.WHITE) { entrarComGoogle() }.apply {
+                pintar(Color.WHITE, 23)
+                setTextColor(0xFF1F1F1F.toInt())
+                textSize = 15f
+                setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_google, 0, 0, 0)
+                compoundDrawablePadding = dp(10)
+                setPadding(dp(16), 0, dp(16), 0)
+            }
+            coluna.addView(google, LinearLayout.LayoutParams(MATCH_PARENT, dp(46)))
+        }
+
+        if (!criar) {
+            coluna.addView(TextView(this).apply {
                 text = "Esqueci-me da palavra-passe"
                 tag = "login-esqueci"
                 setTextColor(ACENTO)
@@ -208,6 +227,43 @@ class LoginActivity : Activity() {
         Biometria.pedir(this, "SportCast", "Confirme a sua impressão digital para entrar") { certo ->
             if (certo && Conta.entrarComBiometria(this)) abrirAplicacao()
         }
+    }
+
+    private fun entrarComGoogle() {
+        if (aTrabalhar) return
+        dizer("")
+        LoginGoogle.pedir(this) { email, erro ->
+            when {
+                email == null -> if (erro != null) dizer(erro)
+                Conta.entrarComGoogle(this, email) -> abrirAplicacao()
+                Conta.googleLigado(this).isEmpty() ->
+                    dizer("Ainda não há conta Google ligada. Entre com a palavra-passe e ligue-a quando a aplicação perguntar.")
+                else -> dizer("Esta conta Google não é a que está ligada à SportCast.")
+            }
+        }
+    }
+
+    /** Depois de entrar com a palavra-passe, pergunta uma vez se quer ligar a conta Google. */
+    private fun oferecerGoogle(seguir: () -> Unit) {
+        if (!ConfigGoogle.configurado || Conta.googlePerguntado(this)) {
+            seguir()
+            return
+        }
+        AlertDialog.Builder(temaDeJanela())
+            .setTitle("Entrar com Google?")
+            .setMessage("Ligue a sua conta Google para entrar na SportCast com um toque. A palavra-passe continua a funcionar.")
+            .setCancelable(false)
+            .setNegativeButton("Agora não") { _, _ ->
+                Conta.naoQuerGoogle(this)
+                seguir()
+            }
+            .setPositiveButton("Ligar") { _, _ ->
+                LoginGoogle.pedir(this) { email, _ ->
+                    if (email != null) Conta.ligarGoogle(this, email) else Conta.naoQuerGoogle(this)
+                    seguir()
+                }
+            }
+            .mostrarFolha()
     }
 
     /** Na primeira entrada com a palavra-passe, pergunta uma vez se quer usar a impressão digital. */
@@ -270,7 +326,7 @@ class LoginActivity : Activity() {
                 aTrabalhar = false
                 principal.isEnabled = true
                 when (resultado) {
-                    Resultado.Certo -> oferecerBiometria { abrirAplicacao() }
+                    Resultado.Certo -> oferecerBiometria { oferecerGoogle { abrirAplicacao() } }
                     is Resultado.Errado -> {
                         passe.setText("")
                         dizer("Utilizador ou palavra-passe errados. Ainda tem ${resultado.restantes} tentativa(s).")

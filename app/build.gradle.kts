@@ -57,6 +57,10 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("com.google.zxing:core:3.5.3")
+    // Entrar com a conta Google
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     // Leitura de texto de fotos, no próprio telemóvel (lista de participantes)
     implementation("com.google.mlkit:text-recognition:16.0.1")
 

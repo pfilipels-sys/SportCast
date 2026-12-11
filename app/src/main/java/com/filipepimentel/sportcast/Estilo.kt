@@ -45,6 +45,9 @@ object Paleta {
         estiloBotoes = d.estiloBotoes
         estiloIcones = d.estiloIcones
         golosLogo = d.golosLogo
+        Letra.tipo = d.tipoLetra
+        Letra.lista = d.letraLista
+        Letra.dentro = d.letraDentro
     }
 }
 
@@ -353,6 +356,7 @@ fun android.app.Dialog.mostrarFolha() {
     }
     Folhas.registar(this)
     show()
+    window?.decorView?.let { Letra.seguir(it) }
     // Com o ecrã deitado a janela fica tão alta como o ecrã e a barra de baixo corta-se:
     // deixa uma folga e o conteúdo rola
     window?.decorView?.post {

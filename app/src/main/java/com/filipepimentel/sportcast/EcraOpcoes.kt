@@ -139,6 +139,25 @@ class EcraOpcoes(
             return { valores.getOrNull(botoes.indexOfFirst { it.isChecked })?.first ?: atual }
         }
         // Personalização: o aspeto da aplicação, cada opção com uma prévia
+        // Letras: tipo e tamanho (lista principal e dentro das opções)
+        caixa(Familia.PERSONALIZACAO)
+        conteudo.addView(contexto.titulo("Tipo de letra"))
+        val tipoLetra = contexto.grelhaDePrevias(
+            conteudo, "letra-tipo", TipoDePrevia.FONTE,
+            Letra.tipos.mapIndexed { i, t -> i.toString() to t.first }, definicoes.tipoLetra.toString(), 3,
+        )
+        caixa(Familia.PERSONALIZACAO)
+        conteudo.addView(contexto.titulo("Tamanho das letras · lista principal"))
+        val letraLista = contexto.grelhaDePrevias(
+            conteudo, "letra-lista", TipoDePrevia.TAMANHO,
+            Letra.tamanhos.mapIndexed { i, t -> i.toString() to t }, definicoes.letraLista.toString(), 4,
+        )
+        caixa(Familia.PERSONALIZACAO)
+        conteudo.addView(contexto.titulo("Tamanho das letras · dentro das opções"))
+        val letraDentro = contexto.grelhaDePrevias(
+            conteudo, "letra-dentro", TipoDePrevia.TAMANHO,
+            Letra.tamanhos.mapIndexed { i, t -> i.toString() to t }, definicoes.letraDentro.toString(), 4,
+        )
         caixa(Familia.PERSONALIZACAO)
         conteudo.addView(contexto.titulo("Modo da aplicação"))
         val modo = contexto.grelhaDePrevias(
@@ -436,6 +455,9 @@ class EcraOpcoes(
                 definicoes.estiloBotoes = estiloBotoes().toIntOrNull() ?: 0
                 definicoes.estiloIcones = estiloIcones().toIntOrNull() ?: 0
                 definicoes.golosLogo = golosLogo().toIntOrNull() ?: 0
+                definicoes.tipoLetra = tipoLetra().toIntOrNull() ?: 0
+                definicoes.letraLista = letraLista().toIntOrNull() ?: 1
+                definicoes.letraDentro = letraDentro().toIntOrNull() ?: 1
                 var mudouCamara = false
                 if (!aGravar) {
                     val novaQualidade = qualidade()

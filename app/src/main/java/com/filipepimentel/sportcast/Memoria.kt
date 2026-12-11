@@ -28,6 +28,10 @@ data class Definicoes(
     var estiloBotoes: Int = 0,
     var estiloIcones: Int = 0,
     var golosLogo: Int = 0,
+    /** Índice do tipo de letra (0 = padrão) e tamanhos (0 pequeno, 1 normal, 2 grande, 3 muito grande). */
+    var tipoLetra: Int = 0,
+    var letraLista: Int = 1,
+    var letraDentro: Int = 1,
 )
 
 /** Guarda o jogo e as opções no telemóvel. */
@@ -75,6 +79,9 @@ class Memoria(contexto: Context) {
         e.putInt("estilo-botoes", definicoes.estiloBotoes)
         e.putInt("estilo-icones", definicoes.estiloIcones)
         e.putInt("golos-logo", definicoes.golosLogo)
+        e.putInt("letra-tipo", definicoes.tipoLetra)
+        e.putInt("letra-lista", definicoes.letraLista)
+        e.putInt("letra-dentro", definicoes.letraDentro)
         e.apply()
     }
 
@@ -123,6 +130,9 @@ class Memoria(contexto: Context) {
             estiloBotoes = dados.getInt("estilo-botoes", 0).coerceIn(0, 3),
             estiloIcones = dados.getInt("estilo-icones", 0).coerceIn(0, 5),
             golosLogo = dados.getInt("golos-logo", 0).coerceIn(0, 3),
+            tipoLetra = dados.getInt("letra-tipo", 0).coerceIn(0, Letra.tipos.size - 1),
+            letraLista = dados.getInt("letra-lista", 1).coerceIn(0, 3),
+            letraDentro = dados.getInt("letra-dentro", 1).coerceIn(0, 3),
             marcaGoloOpacidade = dados.getInt("marca-golo-opacidade", 85).coerceIn(30, 100),
         )
     }

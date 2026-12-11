@@ -22,6 +22,7 @@ class EcraDefinicoes(
         val pagina = LinearLayout(contexto).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(contexto.dp(14), contexto.dp(8), contexto.dp(14), contexto.dp(8))
+            setTag(R.id.letra_lista, true)
         }
         var janela: AlertDialog? = null
 

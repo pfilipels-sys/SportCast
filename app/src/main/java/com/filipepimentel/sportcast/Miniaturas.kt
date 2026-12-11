@@ -7,6 +7,7 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
@@ -152,7 +153,7 @@ fun Context.grelhaDeTemas(
 }
 
 /** Que opção de aparência uma prévia desenha. */
-enum class TipoDePrevia { MODO, BOTOES, ICONES, GOLO }
+enum class TipoDePrevia { MODO, BOTOES, ICONES, GOLO, FONTE, TAMANHO }
 
 /** Pequeno desenho de como fica uma opção de aparência. */
 private class PreviaOpcao(contexto: Context, private val tipo: TipoDePrevia, private val indice: Int) : View(contexto) {
@@ -251,6 +252,13 @@ private class PreviaOpcao(contexto: Context, private val tipo: TipoDePrevia, pri
                     }
                     texto(c, simbolos[k], x + lado / 2, y + lado / 2, lado * 0.6f, Color.WHITE)
                 }
+            }
+            TipoDePrevia.FONTE, TipoDePrevia.TAMANHO -> {
+                caixa(c, 0f, 0f, w, h, Color.rgb(5, 7, 13), raioFundo)
+                val tam = if (tipo == TipoDePrevia.FONTE) h * 0.62f else h * (0.34f + 0.11f * indice)
+                p.typeface = if (tipo == TipoDePrevia.FONTE) Letra.tipoDe(context, indice) ?: Typeface.DEFAULT else Typeface.DEFAULT
+                texto(c, "Aa", w / 2, h / 2, tam, Color.WHITE)
+                p.typeface = null
             }
             TipoDePrevia.GOLO -> {
                 caixa(c, 0f, 0f, w, h, Color.rgb(5, 7, 13), raioFundo)

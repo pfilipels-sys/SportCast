@@ -202,7 +202,7 @@ class MainActivity : ComponentActivity(), Acoes {
     private var aPerguntarSair = false
     private val voltarGravando = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            if (!gravador.aGravar || comando.emModoComando) {
+            if (comando.emModoComando) {
                 isEnabled = false
                 onBackPressedDispatcher.onBackPressed()
                 isEnabled = true
@@ -210,6 +210,16 @@ class MainActivity : ComponentActivity(), Acoes {
             }
             if (aPerguntarSair) return
             aPerguntarSair = true
+            if (!gravador.aGravar) {
+                confirmar(
+                    "Sair da SportCast?",
+                    "Quer mesmo sair da aplicação?",
+                    "Sair",
+                    { aPerguntarSair = false },
+                    "Ficar",
+                ) { finish() }
+                return
+            }
             confirmar(
                 "⏺ Está a gravar",
                 "Se sair agora a gravação pára e o vídeo fica guardado. Quer mesmo sair?",
@@ -1164,7 +1174,7 @@ class MainActivity : ComponentActivity(), Acoes {
                 goloEm = SystemClock.elapsedRealtime()
             }
         }
-        sobreposicao.quadro = base.copy(golo = golo, goloEm = goloEm, apresentacao = apresentacao, patrocinioTexto = definicoes.patrocinioTexto, patrocinioLogo = definicoes.patrocinioLogo, tema = definicoes.tema, patrocinioTema = definicoes.patrocinioTema, patrocinioVelocidade = definicoes.patrocinioVelocidade, marcaGolo = if (definicoes.marcaGolo) MarcaGolo(definicoes.marcaGoloPosicao, definicoes.marcaGoloTamanho, definicoes.marcaGoloOpacidade) else null)
+        sobreposicao.quadro = base.copy(palavraGolo = when { jogo.desporto.porSets -> "PONTO!"; jogo.desporto.placar == TipoPlacar.BASQUETE -> "CESTO!"; else -> "GOLO!" }, golo = golo, goloEm = goloEm, apresentacao = apresentacao, patrocinioTexto = definicoes.patrocinioTexto, patrocinioLogo = definicoes.patrocinioLogo, tema = definicoes.tema, patrocinioTema = definicoes.patrocinioTema, patrocinioVelocidade = definicoes.patrocinioVelocidade, marcaGolo = if (definicoes.marcaGolo) MarcaGolo(definicoes.marcaGoloPosicao, definicoes.marcaGoloTamanho, definicoes.marcaGoloOpacidade) else null)
         val e = ecra
         e.apresentar(apresentacao != null)
         e.botaoTempo.text = if (jogo.aContar) "⏸" else "▶"

@@ -178,10 +178,10 @@ class EcraOpcoes(
             definicoes.estiloIcones.toString(), 3,
         )
         caixa(Familia.PERSONALIZACAO)
-        conteudo.addView(contexto.titulo("Botões de marcar golo"))
+        conteudo.addView(contexto.titulo("Botões de marcar golo / ponto"))
         val golosLogo = contexto.grelhaDePrevias(
             conteudo, "golos-logo", TipoDePrevia.GOLO,
-            listOf("0" to "Texto (+1 GOLO)", "1" to "Logótipo do clube com +1", "2" to "Só o logótipo do clube", "3" to "Logótipo e nome do clube"),
+            listOf("0" to "Texto (+1 / PONTO)", "1" to "Logótipo do clube com +1", "2" to "Só o logótipo do clube", "3" to "Logótipo e nome do clube"),
             definicoes.golosLogo.toString(), 2,
         )
         caixa(Familia.PERSONALIZACAO)
@@ -232,7 +232,7 @@ class EcraOpcoes(
             definicoes.patrocinioVelocidade.toString(), ativo = true,
         )
         caixa(Familia.MARCADOR)
-        conteudo.addView(contexto.titulo("Marca de água do golo"))
+        conteudo.addView(contexto.titulo("Marca de água do golo / ponto"))
         val marcaGolo = CheckBox(contexto).apply {
             text = "Mostrar o logótipo da equipa ao marcar (2 segundos)"
             tag = "marca-golo"

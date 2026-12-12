@@ -570,7 +570,7 @@ class Marcador(private val emblema: Bitmap? = null) {
             texto.color = Color.WHITE
             texto.alpha = alfa
             texto.setShadowLayer(6f * s, 0f, 2f * s, Color.argb(200, 0, 0, 0))
-            canvas.drawText("GOLO!", cw / 2, y0 + lado + 36f * s, texto)
+            canvas.drawText(q.palavraGolo.ifBlank { "GOLO!" }, cw / 2, y0 + lado + 36f * s, texto)
             texto.clearShadowLayer()
             texto.alpha = 255
         }

@@ -156,8 +156,9 @@
   }
 
   function textoEstatistica(v) {
-    if (!v) return '0 golos';
-    var t = v[0] + 'G';
+    var pts = estado && estado.scoreType && estado.scoreType !== 'GOLOS';
+    if (!v) return pts ? '0 pontos' : '0 golos';
+    var t = v[0] + (pts ? 'P' : 'G');
     if (v[1]) t += ' · ' + v[1] + '×exclusão';
     if (v[4]) t += ' · ' + v[4] + ' faltas';
     if (v[2]) t += ' · ' + v[2] + ' amarelo';
@@ -181,7 +182,7 @@
       if (!porSets) {
         var v = document.createElement('div');
         v.className = 'vazio';
-        v.textContent = 'Esta equipa não tem jogadores guardados: toque no botão da equipa para marcar golo.';
+        v.textContent = 'Esta equipa não tem jogadores guardados: toque no botão da equipa para ' + ((estado && estado.scoreType && estado.scoreType !== 'GOLOS') ? 'marcar ponto' : 'marcar golo') + '.';
         caixa.appendChild(v);
       }
       return;

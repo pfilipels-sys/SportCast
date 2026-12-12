@@ -68,6 +68,8 @@ data class Quadro(
     val patrocinioVelocidade: Int = 1,
     /** Marca de água do golo (null = desligada). */
     val marcaGolo: MarcaGolo? = null,
+    /** Palavra da marca de água ao centro: GOLO!, CESTO! ou PONTO!. */
+    val palavraGolo: String = "GOLO!",
 )
 
 /** Posição (0 canto, 1 centro com "GOLO!"), tamanho (0 a 2) e opacidade em % da marca de água do golo. */

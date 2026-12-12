@@ -162,6 +162,22 @@ private class PreviaOpcao(contexto: Context, private val tipo: TipoDePrevia, pri
     private val r = RectF()
     private val laranja = Color.rgb(255, 122, 26)
 
+    /** Tempo da animação da prévia, de 0 a 1, a repetir de 2,4 em 2,4 segundos. */
+    private var t = 0f
+    private var aAnimar = false
+    private val passo = object : Runnable {
+        override fun run() {
+            if (!aAnimar) return
+            t = (android.os.SystemClock.uptimeMillis() % 2400L) / 2400f
+            invalidate()
+            postOnAnimation(this)
+        }
+    }
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); aAnimar = true; postOnAnimation(passo) }
+    override fun onDetachedFromWindow() { aAnimar = false; removeCallbacks(passo); super.onDetachedFromWindow() }
+    private fun onda(fase: Float = 0f) = Math.sin((t + fase) * 2.0 * Math.PI).toFloat()
+    private fun salto(x: Float): Float { val k = x - 1f; return k * k * (2.70158f * k + 1.70158f) + 1f }
+
     private fun caixa(c: Canvas, x: Float, y: Float, w: Float, h: Float, cor: Int, raio: Float) {
         p.shader = null; p.style = Paint.Style.FILL; p.color = cor
         r.set(x, y, x + w, y + h); c.drawRoundRect(r, raio, raio, p)
@@ -213,16 +229,20 @@ private class PreviaOpcao(contexto: Context, private val tipo: TipoDePrevia, pri
                 val escuro = Color.rgb(10, 16, 32); val claro = Color.rgb(241, 245, 249)
                 caixa(c, 0f, 0f, w, h, if (indice == 1) claro else escuro, raioFundo)
                 if (indice == 2) {
-                    c.save(); c.clipRect(w / 2, 0f, w, h); caixa(c, 0f, 0f, w, h, claro, raioFundo); c.restore()
+                    c.save(); c.clipRect(w * (0.5f + 0.4f * onda()), 0f, w, h); caixa(c, 0f, 0f, w, h, claro, raioFundo); c.restore()
                 }
-                caixa(c, w * 0.3f, h * 0.32f, w * 0.4f, h * 0.36f, laranja, h * 0.12f)
+                val f = 1f + 0.12f * onda()
+                caixa(c, w / 2 - w * 0.2f * f, h / 2 - h * 0.18f * f, w * 0.4f * f, h * 0.36f * f, laranja, h * 0.12f)
             }
             TipoDePrevia.BOTOES -> {
                 if (indice == 2) {
                     p.shader = LinearGradient(0f, 0f, w, h, Color.rgb(107, 74, 58), Color.rgb(58, 70, 80), Shader.TileMode.CLAMP)
                     r.set(0f, 0f, w, h); c.drawRoundRect(r, raioFundo, raioFundo, p); p.shader = null
                 } else caixa(c, 0f, 0f, w, h, Color.rgb(5, 7, 13), raioFundo)
+                val carga = if (t in 0.4f..0.6f) 0.9f else 1f
+                c.save(); c.scale(carga, carga, w / 2, h / 2)
                 botaoDe(c, w * 0.2f, h * 0.28f, w * 0.6f, h * 0.44f, indice, "GOLO", h * 0.2f)
+                c.restore()
             }
             TipoDePrevia.ICONES -> {
                 caixa(c, 0f, 0f, w, h, Color.rgb(5, 7, 13), raioFundo)
@@ -239,7 +259,7 @@ private class PreviaOpcao(contexto: Context, private val tipo: TipoDePrevia, pri
                     return
                 }
                 if (indice == 5) {
-                    texto(c, "⚽", w / 2, h / 2, h * 0.62f, Color.WHITE)
+                    texto(c, "⚽", w / 2, h / 2, h * 0.62f * (1f + 0.1f * onda()), Color.WHITE)
                     return
                 }
                 val lado = h * 0.5f; val y = (h - lado) / 2
@@ -247,6 +267,8 @@ private class PreviaOpcao(contexto: Context, private val tipo: TipoDePrevia, pri
                 val simbolos = arrayOf("⚽", "🎾")
                 for (k in 0..1) {
                     val x = xs[k]; val raio = lado * 0.3f
+                    val sc = 1f + 0.12f * onda(k * 0.5f)
+                    c.save(); c.scale(sc, sc, x + lado / 2, y + lado / 2)
                     when (indice) {
                         0 -> caixa(c, x, y, lado, lado, Color.rgb(43, 58, 107), raio)
                         1 -> linhaFina(c, x, y, lado, lado, Color.WHITE, raio, context.dp(1).toFloat() * 1.5f)
@@ -264,23 +286,44 @@ private class PreviaOpcao(contexto: Context, private val tipo: TipoDePrevia, pri
                         }
                     }
                     texto(c, simbolos[k], x + lado / 2, y + lado / 2, lado * 0.6f, Color.WHITE)
+                    c.restore()
                 }
             }
             TipoDePrevia.ANIMACAO -> {
-                caixa(c, 0f, 0f, w, h, Color.rgb(5, 7, 13), raioFundo)
-                val lado = h * 0.5f; val cx = w / 2; val cy = h / 2
-                if (indice == 2) {
-                    linhaFina(c, cx - lado * 0.7f, cy - lado * 0.7f, lado * 1.4f, lado * 1.4f, Color.argb(110, 255, 255, 255), lado * 0.7f, context.dp(1).toFloat() * 1.5f)
-                    linhaFina(c, cx - lado * 0.85f, cy - lado * 0.85f, lado * 1.7f, lado * 1.7f, Color.argb(60, 255, 255, 255), lado * 0.85f, context.dp(1).toFloat())
+                caixa(c, 0f, 0f, w, h, Color.rgb(20, 60, 35), raioFundo)
+                val lado = h * 0.34f; val cx0 = w * 0.2f; val cy = h * 0.68f
+                val saida = ((t - 0.85f) / 0.15f).coerceIn(0f, 1f)
+                var sx = 1f; var x = cx0
+                when (indice) {
+                    1 -> sx = salto((t / 0.2f).coerceAtMost(1f)) * (1f - saida * 0.6f)
+                    2 -> {
+                        val e = (t / 0.3f).coerceAtMost(1f)
+                        sx = (if (e >= 1f) 1f else (e * e * (3f - 2f * e)) * 1.1f) * (1f - saida * 0.5f)
+                        for (atraso in floatArrayOf(0f, 0.18f)) {
+                            val q = (t - atraso) / 0.35f
+                            if (q in 0f..1f) {
+                                p.shader = null; p.style = Paint.Style.STROKE; p.strokeWidth = context.dp(1).toFloat()
+                                p.color = Color.argb(((1f - q) * 200).toInt(), 255, 255, 255)
+                                c.drawCircle(cx0, cy, lado / 2 + q * lado * 0.7f, p); p.style = Paint.Style.FILL
+                            }
+                        }
+                    }
+                    3 -> {
+                        val q = (t / 0.3f).coerceAtMost(1f); val e = salto(q)
+                        x = -lado + (cx0 + lado) * e
+                        sx = if (q < 1f) Math.abs(Math.cos(e * Math.PI * 2.0)).toFloat() else 1f
+                    }
                 }
-                val dx = if (indice == 3) -lado * 0.5f else 0f
-                val ex = if (indice == 3) 0.55f else 1f
-                caixa(c, cx - lado * ex / 2 + dx, cy - lado / 2, lado * ex, lado, laranja, lado * 0.5f)
-                if (indice == 0) texto(c, "–", cx, cy, lado * 0.6f, Color.WHITE)
+                val ww = lado * sx; val hh = if (indice == 3) lado else lado * sx
+                if (ww > 1f && hh > 1f) {
+                    p.shader = null; p.style = Paint.Style.FILL
+                    p.color = Color.argb(((1f - (if (indice == 0) 0f else saida)) * 255).toInt(), 255, 122, 26)
+                    c.drawOval(x - ww / 2, cy - hh / 2, x + ww / 2, cy + hh / 2, p)
+                }
             }
             TipoDePrevia.FONTE, TipoDePrevia.TAMANHO -> {
                 caixa(c, 0f, 0f, w, h, Color.rgb(5, 7, 13), raioFundo)
-                val tam = if (tipo == TipoDePrevia.FONTE) h * 0.62f else h * (0.34f + 0.11f * indice)
+                val tam = (if (tipo == TipoDePrevia.FONTE) h * 0.62f else h * (0.34f + 0.11f * indice)) * (1f + 0.08f * onda())
                 p.typeface = if (tipo == TipoDePrevia.FONTE) Letra.tipoDe(context, indice) ?: Typeface.DEFAULT else Typeface.DEFAULT
                 texto(c, "Aa", w / 2, h / 2, tam, Color.WHITE)
                 p.typeface = null
@@ -289,6 +332,8 @@ private class PreviaOpcao(contexto: Context, private val tipo: TipoDePrevia, pri
                 caixa(c, 0f, 0f, w, h, Color.rgb(5, 7, 13), raioFundo)
                 val verde = Color.rgb(5, 150, 105)
                 val bw = w * 0.74f; val bh = h * 0.5f; val x = (w - bw) / 2; val y = (h - bh) / 2
+                val toque = if (t in 0.3f..0.45f) 0.93f else 1f
+                c.save(); c.scale(toque, toque, w / 2, h / 2)
                 caixa(c, x, y, bw, bh, verde, bh * 0.3f)
                 val clube = Color.rgb(255, 122, 26)
                 when (indice) {
@@ -296,6 +341,11 @@ private class PreviaOpcao(contexto: Context, private val tipo: TipoDePrevia, pri
                     1 -> { circulo(c, x + bh * 0.55f, h / 2, bh * 0.3f, clube); texto(c, "+1", x + bw * 0.62f, h / 2, bh * 0.5f, Color.WHITE) }
                     2 -> circulo(c, w / 2, h / 2, bh * 0.36f, clube)
                     else -> { circulo(c, x + bh * 0.55f, h / 2, bh * 0.3f, clube); texto(c, "SCP", x + bw * 0.62f, h / 2, bh * 0.42f, Color.WHITE) }
+                }
+                c.restore()
+                if (t in 0.3f..0.9f) {
+                    val q = (t - 0.3f) / 0.6f
+                    texto(c, "+1", w * 0.84f, y - bh * 0.05f - q * bh * 0.35f, bh * 0.38f, Color.argb(((1f - q) * 255).toInt(), 255, 255, 255))
                 }
             }
         }

@@ -236,7 +236,20 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
         // A imagem do desporto no lugar do emoji; ao alto só a imagem, para poupar espaço
         botaoDesporto.text = ""
         botaoDesporto.contentDescription = novo.titulo
-        if (Paleta.estiloIcones == 0 || Paleta.estiloIcones == 6) {
+        if (Paleta.estiloIcones == 6) {
+            // Miniatura da fotografia do desporto, quadrada e de cantos redondos
+            val lado = contexto.dp(48)
+            val o = android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 }
+            val b = android.graphics.BitmapFactory.decodeResource(contexto.resources, EcraDesportos.fotoReal(novo), o)
+            if (b != null) {
+                val q = minOf(b.width, b.height)
+                val corte = android.graphics.Bitmap.createBitmap(b, (b.width - q) / 2, (b.height - q) / 2, q, q)
+                val foto = androidx.core.graphics.drawable.RoundedBitmapDrawableFactory.create(
+                    contexto.resources, android.graphics.Bitmap.createScaledBitmap(corte, lado, lado, true),
+                ).apply { cornerRadius = contexto.dp(11).toFloat() }
+                botaoDesporto.imagemCentrada(foto, 48)
+            }
+        } else if (Paleta.estiloIcones == 0) {
             contexto.getDrawable(EcraDesportos.icone(novo))?.let {
                 botaoDesporto.imagemCentrada(it, 38)
             }

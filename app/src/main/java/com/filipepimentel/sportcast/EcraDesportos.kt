@@ -32,6 +32,16 @@ class EcraDesportos(
             Desporto.TREINO -> R.drawable.icone_desporto_treino
         }
 
+        fun fotoReal(d: Desporto) = when (d) {
+            Desporto.FUTEBOL -> R.drawable.foto_real_futebol
+            Desporto.BASQUETEBOL -> R.drawable.foto_real_basquetebol
+            Desporto.TENIS -> R.drawable.foto_real_tenis
+            Desporto.VOLEIBOL -> R.drawable.foto_real_voleibol
+            Desporto.ANDEBOL -> R.drawable.foto_real_andebol
+            Desporto.HOQUEI_PATINS -> R.drawable.foto_real_hoquei
+            Desporto.TREINO -> R.drawable.foto_real_treino
+        }
+
         fun foto(d: Desporto) = when (d) {
             Desporto.FUTEBOL -> R.drawable.desporto_futebol
             Desporto.BASQUETEBOL -> R.drawable.desporto_basquetebol
@@ -138,7 +148,7 @@ class EcraDesportos(
     }
 
     private fun cartao(contexto: android.content.Context, d: Desporto, aoTocar: () -> Unit): FrameLayout {
-        if (Paleta.estiloIcones != 0) return cartaoSimbolo(contexto, d, aoTocar)
+        if (Paleta.estiloIcones != 0 && Paleta.estiloIcones != 6) return cartaoSimbolo(contexto, d, aoTocar)
         val emUso = d == atual
         return FrameLayout(contexto).apply {
             tag = "desporto-${d.name}"
@@ -151,7 +161,7 @@ class EcraDesportos(
             }
             setOnClickListener { aoTocar() }
             addView(ImageView(contexto).apply {
-                setImageResource(foto(d))
+                setImageResource(if (Paleta.estiloIcones == 6) fotoReal(d) else foto(d))
                 scaleType = ImageView.ScaleType.CENTER_CROP
             }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             addView(android.view.View(contexto).apply {

@@ -128,7 +128,7 @@ class Memoria(contexto: Context) {
             marcaGoloTamanho = dados.getInt("marca-golo-tamanho", 1).coerceIn(0, 2),
             modo = dados.getInt("modo", 0).coerceIn(0, 2),
             estiloBotoes = dados.getInt("estilo-botoes", 0).coerceIn(0, 3),
-            estiloIcones = dados.getInt("estilo-icones", 0).coerceIn(0, 5),
+            estiloIcones = dados.getInt("estilo-icones", 0).coerceIn(0, 6),
             golosLogo = dados.getInt("golos-logo", 0).coerceIn(0, 3),
             tipoLetra = dados.getInt("letra-tipo", 0).coerceIn(0, Letra.tipos.size - 1),
             letraLista = dados.getInt("letra-lista", 1).coerceIn(0, 3),

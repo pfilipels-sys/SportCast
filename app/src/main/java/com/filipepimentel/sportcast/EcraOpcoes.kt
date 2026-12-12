@@ -174,7 +174,7 @@ class EcraOpcoes(
         conteudo.addView(contexto.titulo("Ícones na escolha de desportos"))
         val estiloIcones = contexto.grelhaDePrevias(
             conteudo, "estilo-icones", TipoDePrevia.ICONES,
-            listOf("0" to "Imagens", "1" to "Linha", "2" to "Planos", "3" to "Cor degradê", "4" to "Néon", "5" to "Só o símbolo, grande"),
+            listOf("0" to "Imagens", "1" to "Linha", "2" to "Planos", "3" to "Cor degradê", "4" to "Néon", "5" to "Só o símbolo, grande", "6" to "Fotografia"),
             definicoes.estiloIcones.toString(), 3,
         )
         caixa(Familia.PERSONALIZACAO)

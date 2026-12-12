@@ -236,7 +236,7 @@ class Ecra(private val contexto: Context, val deitado: Boolean, private val acoe
         // A imagem do desporto no lugar do emoji; ao alto só a imagem, para poupar espaço
         botaoDesporto.text = ""
         botaoDesporto.contentDescription = novo.titulo
-        if (Paleta.estiloIcones == 0) {
+        if (Paleta.estiloIcones == 0 || Paleta.estiloIcones == 6) {
             contexto.getDrawable(EcraDesportos.icone(novo))?.let {
                 botaoDesporto.imagemCentrada(it, 38)
             }

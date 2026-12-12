@@ -1,6 +1,7 @@
 package com.filipepimentel.sportcast
 
 import android.content.Context
+import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -225,6 +226,18 @@ private class PreviaOpcao(contexto: Context, private val tipo: TipoDePrevia, pri
             }
             TipoDePrevia.ICONES -> {
                 caixa(c, 0f, 0f, w, h, Color.rgb(5, 7, 13), raioFundo)
+                if (indice == 6) {
+                    val o = android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }
+                    val b = android.graphics.BitmapFactory.decodeResource(context.resources, R.drawable.foto_real_futebol, o)
+                    if (b != null) {
+                        val m = android.graphics.Matrix()
+                        val k = maxOf(w / b.width, h / b.height)
+                        m.setScale(k, k); m.postTranslate((w - b.width * k) / 2, (h - b.height * k) / 2)
+                        val sh = BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); sh.setLocalMatrix(m)
+                        p.shader = sh; r.set(0f, 0f, w, h); c.drawRoundRect(r, raioFundo, raioFundo, p); p.shader = null
+                    }
+                    return
+                }
                 if (indice == 5) {
                     texto(c, "⚽", w / 2, h / 2, h * 0.62f, Color.WHITE)
                     return

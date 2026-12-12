@@ -163,7 +163,7 @@ private class PreviaOpcao(contexto: Context, private val tipo: TipoDePrevia, pri
     private val laranja = Color.rgb(255, 122, 26)
 
     /** Tempo da animação da prévia, de 0 a 1, a repetir de 2,4 em 2,4 segundos. */
-    private var t = 0f
+    private var t = 0.55f
     private var aAnimar = false
     private val passo = object : Runnable {
         override fun run() {
@@ -173,7 +173,12 @@ private class PreviaOpcao(contexto: Context, private val tipo: TipoDePrevia, pri
             postOnAnimation(this)
         }
     }
-    override fun onAttachedToWindow() { super.onAttachedToWindow(); aAnimar = true; postOnAnimation(passo) }
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Com as animações do sistema desligadas (acessibilidade, testes) a prévia fica parada
+        aAnimar = android.animation.ValueAnimator.areAnimatorsEnabled()
+        if (aAnimar) postOnAnimation(passo)
+    }
     override fun onDetachedFromWindow() { aAnimar = false; removeCallbacks(passo); super.onDetachedFromWindow() }
     private fun onda(fase: Float = 0f) = Math.sin((t + fase) * 2.0 * Math.PI).toFloat()
     private fun salto(x: Float): Float { val k = x - 1f; return k * k * (2.70158f * k + 1.70158f) + 1f }

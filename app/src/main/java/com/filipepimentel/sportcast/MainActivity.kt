@@ -1174,7 +1174,7 @@ class MainActivity : ComponentActivity(), Acoes {
                 goloEm = SystemClock.elapsedRealtime()
             }
         }
-        sobreposicao.quadro = base.copy(palavraGolo = when { jogo.desporto.porSets -> "PONTO!"; jogo.desporto.placar == TipoPlacar.BASQUETE -> "CESTO!"; else -> "GOLO!" }, golo = golo, goloEm = goloEm, apresentacao = apresentacao, patrocinioTexto = definicoes.patrocinioTexto, patrocinioLogo = definicoes.patrocinioLogo, tema = definicoes.tema, patrocinioTema = definicoes.patrocinioTema, patrocinioVelocidade = definicoes.patrocinioVelocidade, marcaGolo = if (definicoes.marcaGolo) MarcaGolo(definicoes.marcaGoloPosicao, definicoes.marcaGoloTamanho, definicoes.marcaGoloOpacidade) else null)
+        sobreposicao.quadro = base.copy(palavraGolo = when { jogo.desporto.porSets -> "PONTO!"; jogo.desporto.placar == TipoPlacar.BASQUETE -> "CESTO!"; else -> "GOLO!" }, golo = golo, goloEm = goloEm, apresentacao = apresentacao, patrocinioTexto = definicoes.patrocinioTexto, patrocinioLogo = definicoes.patrocinioLogo, tema = definicoes.tema, patrocinioTema = definicoes.patrocinioTema, patrocinioVelocidade = definicoes.patrocinioVelocidade, marcaGolo = if (definicoes.marcaGolo) MarcaGolo(definicoes.marcaGoloPosicao, definicoes.marcaGoloTamanho, definicoes.marcaGoloOpacidade, definicoes.marcaGoloAnimacao) else null)
         val e = ecra
         e.apresentar(apresentacao != null)
         e.botaoTempo.text = if (jogo.aContar) "⏸" else "▶"

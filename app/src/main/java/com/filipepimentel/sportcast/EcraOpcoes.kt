@@ -241,11 +241,17 @@ class EcraOpcoes(
         }
         val marcaPosicao = grupo(
             "Posição", "marca-golo-posicao",
-            listOf("0" to "Canto", "1" to "Centro com \"GOLO!\""), definicoes.marcaGoloPosicao.toString(), ativo = true,
+            listOf("0" to "Canto", "1" to "Centro com \"GOLO!\" (só sem animação)"), definicoes.marcaGoloPosicao.toString(), ativo = true,
         )
         val marcaTamanho = grupo(
             "Tamanho", "marca-golo-tamanho",
             listOf("0" to "Pequeno", "1" to "Médio", "2" to "Grande"), definicoes.marcaGoloTamanho.toString(), ativo = true,
+        )
+        conteudo.addView(contexto.titulo("Animação do logótipo"))
+        val marcaAnimacao = contexto.grelhaDePrevias(
+            conteudo, "marca-golo-animacao", TipoDePrevia.ANIMACAO,
+            listOf("0" to "Sem animação", "1" to "Salto", "2" to "Pulso com ondas", "3" to "Entra e gira"),
+            definicoes.marcaGoloAnimacao.toString(), 2,
         )
         val textoOpacidade = TextView(contexto).apply { setPadding(0, contexto.dp(10), 0, 0) }
         val marcaOpacidade = android.widget.SeekBar(contexto).apply {
@@ -450,6 +456,7 @@ class EcraOpcoes(
                 definicoes.marcaGolo = marcaGolo.isChecked
                 definicoes.marcaGoloPosicao = marcaPosicao().toIntOrNull() ?: 0
                 definicoes.marcaGoloTamanho = marcaTamanho().toIntOrNull() ?: 1
+                definicoes.marcaGoloAnimacao = marcaAnimacao().toIntOrNull() ?: 1
                 definicoes.marcaGoloOpacidade = marcaOpacidade.progress + 30
                 definicoes.modo = modo().toIntOrNull() ?: 0
                 definicoes.estiloBotoes = estiloBotoes().toIntOrNull() ?: 0

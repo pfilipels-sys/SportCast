@@ -538,9 +538,60 @@ class Marcador(private val emblema: Bitmap? = null) {
         if (q.patrocinioTexto.isNotBlank() || q.patrocinioLogo.isNotEmpty()) rodape(canvas, cw, ch, s, q)
     }
 
+    private fun saltoElastico(t: Float): Float { val k = t - 1f; return k * k * (2.70158f * k + 1.70158f) + 1f }
+    private fun molaElastica(t: Float): Float =
+        if (t <= 0f) 0f else if (t >= 1f) 1f else (Math.pow(2.0, -10.0 * t) * Math.sin((t * 10.0 - 0.75) * 2.0 * Math.PI / 3.0)).toFloat() + 1f
+
+    /** Marca de água animada (1 salto, 2 pulso com ondas, 3 entra e gira), sempre no canto de baixo do lado de quem marcou. */
+    private fun marcaAnimada(canvas: Canvas, cw: Float, ch: Float, s: Float, q: Quadro, m: MarcaGolo, logo: Bitmap) {
+        val t = ((SystemClock.elapsedRealtime() - q.goloEm) / 2000f).coerceIn(0f, 1f)
+        val lado = (when (m.tamanho) { 0 -> 44f; 2 -> 78f; else -> 58f } * s)
+        val esquerda = q.golo == 1
+        val sobe = if (q.patrocinioTexto.isNotBlank() || q.patrocinioLogo.isNotEmpty()) 74f * s else 28f * s
+        val cx = if (esquerda) 24f * s + lado / 2 else cw - 24f * s - lado / 2
+        val cy = ch - sobe - lado / 2
+        val saida = ((t - 0.85f) / 0.15f).coerceIn(0f, 1f)
+        val base = m.opacidade.coerceIn(0, 100) * 255 / 100
+        val alfa = (base * (1f - saida)).toInt()
+        var sx = 1f; var sy = 1f; var x = cx
+        when (m.animacao) {
+            1 -> { sx = saltoElastico((t / 0.2f).coerceAtMost(1f)) * (1f - saida * 0.6f); sy = sx }
+            2 -> {
+                sx = molaElastica((t / 0.3f).coerceAtMost(1f)) * (1f - saida * 0.5f)
+                if (t > 0.3f) sx *= 1f + 0.04f * Math.sin(t * 30.0).toFloat()
+                sy = sx
+                for (atraso in floatArrayOf(0f, 0.18f)) {
+                    val p = (t - atraso) / 0.35f
+                    if (p in 0f..1f) {
+                        gradiente.style = Paint.Style.STROKE; gradiente.strokeWidth = 2f * s
+                        gradiente.shader = null; gradiente.color = Color.WHITE
+                        gradiente.alpha = (base * (1f - p) * 0.8f).toInt()
+                        canvas.drawCircle(cx, cy, lado / 2 + p * lado * 0.8f, gradiente)
+                    }
+                }
+            }
+            else -> {
+                val p = (t / 0.3f).coerceAtMost(1f); val e = saltoElastico(p)
+                val ini = if (esquerda) -lado else cw + lado
+                x = ini + (cx - ini) * e
+                sx = if (p < 1f) Math.abs(Math.cos(e * Math.PI * 2.0)).toFloat() else 1f
+            }
+        }
+        val w = lado * sx; val h = lado * sy
+        if (w < 1f || h < 1f || alfa <= 0) return
+        desenho.alpha = alfa
+        retangulo.set(x - w / 2, cy - h / 2, x + w / 2, cy + h / 2)
+        canvas.drawBitmap(logo, null, retangulo, desenho)
+        gradiente.style = Paint.Style.STROKE; gradiente.strokeWidth = 2f * s
+        gradiente.shader = null; gradiente.color = Color.WHITE; gradiente.alpha = alfa
+        canvas.drawOval(x - w / 2 + s, cy - h / 2 + s, x + w / 2 - s, cy + h / 2 - s, gradiente)
+        desenho.alpha = 255
+    }
+
     /** Logótipo da equipa que marcou, com a mesma transparência durante os 2 segundos. */
     private fun marcaDeAgua(canvas: Canvas, cw: Float, ch: Float, s: Float, q: Quadro, m: MarcaGolo, clube: Bitmap?) {
         val logo = Logotipos.redondo(if (q.golo == 1) q.logoCasa else q.logoFora) ?: clube ?: return
+        if (m.animacao in 1..3) { marcaAnimada(canvas, cw, ch, s, q, m, logo); return }
         val lado = (when (m.tamanho) { 0 -> 72f; 2 -> 128f; else -> 96f } * s)
         val centro = m.posicao == 1
         // Canto inferior do lado da equipa que marcou (casa à esquerda, fora à direita), acima do rodapé

@@ -73,7 +73,7 @@ data class Quadro(
 )
 
 /** Posição (0 canto, 1 centro com "GOLO!"), tamanho (0 a 2) e opacidade em % da marca de água do golo. */
-data class MarcaGolo(val posicao: Int, val tamanho: Int, val opacidade: Int)
+data class MarcaGolo(val posicao: Int, val tamanho: Int, val opacidade: Int, val animacao: Int = 0)
 
 /** Os jogadores de cada equipa, mostrados ao lado quando começa a gravação da 1.ª parte. */
 data class Apresentacao(val casa: List<Jogador>, val fora: List<Jogador>)

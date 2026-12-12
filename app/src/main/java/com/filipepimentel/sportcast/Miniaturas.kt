@@ -154,7 +154,7 @@ fun Context.grelhaDeTemas(
 }
 
 /** Que opção de aparência uma prévia desenha. */
-enum class TipoDePrevia { MODO, BOTOES, ICONES, GOLO, FONTE, TAMANHO }
+enum class TipoDePrevia { MODO, BOTOES, ICONES, GOLO, FONTE, TAMANHO, ANIMACAO }
 
 /** Pequeno desenho de como fica uma opção de aparência. */
 private class PreviaOpcao(contexto: Context, private val tipo: TipoDePrevia, private val indice: Int) : View(contexto) {
@@ -265,6 +265,18 @@ private class PreviaOpcao(contexto: Context, private val tipo: TipoDePrevia, pri
                     }
                     texto(c, simbolos[k], x + lado / 2, y + lado / 2, lado * 0.6f, Color.WHITE)
                 }
+            }
+            TipoDePrevia.ANIMACAO -> {
+                caixa(c, 0f, 0f, w, h, Color.rgb(5, 7, 13), raioFundo)
+                val lado = h * 0.5f; val cx = w / 2; val cy = h / 2
+                if (indice == 2) {
+                    linhaFina(c, cx - lado * 0.7f, cy - lado * 0.7f, lado * 1.4f, lado * 1.4f, Color.argb(110, 255, 255, 255), lado * 0.7f, context.dp(1).toFloat() * 1.5f)
+                    linhaFina(c, cx - lado * 0.85f, cy - lado * 0.85f, lado * 1.7f, lado * 1.7f, Color.argb(60, 255, 255, 255), lado * 0.85f, context.dp(1).toFloat())
+                }
+                val dx = if (indice == 3) -lado * 0.5f else 0f
+                val ex = if (indice == 3) 0.55f else 1f
+                caixa(c, cx - lado * ex / 2 + dx, cy - lado / 2, lado * ex, lado, laranja, lado * 0.5f)
+                if (indice == 0) texto(c, "–", cx, cy, lado * 0.6f, Color.WHITE)
             }
             TipoDePrevia.FONTE, TipoDePrevia.TAMANHO -> {
                 caixa(c, 0f, 0f, w, h, Color.rgb(5, 7, 13), raioFundo)

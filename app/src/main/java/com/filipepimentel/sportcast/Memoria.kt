@@ -27,6 +27,8 @@ data class Definicoes(
     var modo: Int = 0,
     var estiloBotoes: Int = 0,
     var estiloIcones: Int = 0,
+    /** Animação do logótipo ao marcar: 0 nenhuma, 1 salto, 2 pulso com ondas, 3 entra e gira. */
+    var marcaGoloAnimacao: Int = 1,
     var golosLogo: Int = 0,
     /** Índice do tipo de letra (0 = padrão) e tamanhos (0 pequeno, 1 normal, 2 grande, 3 muito grande). */
     var tipoLetra: Int = 0,
@@ -78,6 +80,7 @@ class Memoria(contexto: Context) {
         e.putInt("modo", definicoes.modo)
         e.putInt("estilo-botoes", definicoes.estiloBotoes)
         e.putInt("estilo-icones", definicoes.estiloIcones)
+        e.putInt("marca-golo-animacao", definicoes.marcaGoloAnimacao)
         e.putInt("golos-logo", definicoes.golosLogo)
         e.putInt("letra-tipo", definicoes.tipoLetra)
         e.putInt("letra-lista", definicoes.letraLista)
@@ -129,6 +132,7 @@ class Memoria(contexto: Context) {
             modo = dados.getInt("modo", 0).coerceIn(0, 2),
             estiloBotoes = dados.getInt("estilo-botoes", 0).coerceIn(0, 3),
             estiloIcones = dados.getInt("estilo-icones", 0).coerceIn(0, 6),
+            marcaGoloAnimacao = dados.getInt("marca-golo-animacao", 1).coerceIn(0, 3),
             golosLogo = dados.getInt("golos-logo", 0).coerceIn(0, 3),
             tipoLetra = dados.getInt("letra-tipo", 0).coerceIn(0, Letra.tipos.size - 1),
             letraLista = dados.getInt("letra-lista", 1).coerceIn(0, 3),

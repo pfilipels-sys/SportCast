@@ -1,0 +1,198 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:checkDebugAarMetadata
+> Task :app:processDebugNavigationResources
+> Task :app:compileDebugNavigationResources
+> Task :app:generateDebugResValues
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:mergeDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebug
+> Task :gerador:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :gerador:preBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :gerador:preDebugBuild UP-TO-DATE
+> Task :gerador:checkDebugAarMetadata
+> Task :app:processDebugManifestForPackage
+> Task :gerador:processDebugNavigationResources
+> Task :gerador:compileDebugNavigationResources
+> Task :gerador:generateDebugResValues
+> Task :gerador:mapDebugSourceSetPaths
+> Task :gerador:generateDebugResources
+> Task :gerador:packageDebugResources
+> Task :gerador:createDebugCompatibleScreenManifests
+> Task :gerador:extractDeepLinksDebug
+> Task :gerador:parseDebugLocalResources
+> Task :gerador:processDebugMainManifest
+> Task :gerador:processDebugManifest
+> Task :gerador:processDebugManifestForPackage
+> Task :gerador:preDebugUnitTestBuild UP-TO-DATE
+> Task :gerador:javaPreCompileDebug
+> Task :gerador:javaPreCompileDebugUnitTest
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :gerador:mergeDebugResources
+> Task :app:mergeDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:compressDebugAssets
+> Task :app:mergeDebugJniLibFolders
+> Task :gerador:processDebugResources
+> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeDebugNativeLibs
+> Task :app:processDebugResources
+> Task :app:mergeLibDexDebug
+> Task :app:mergeExtDexDebug
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libimage_processing_util_jni.so, libmlkit_google_ocr_pipeline.so, libsurface_util_jni.so. Run with --info option to learn more.
+
+> Task :app:writeDebugSigningConfigVersions
+> Task :gerador:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :gerador:mergeDebugShaders
+> Task :gerador:compileDebugShaders NO-SOURCE
+> Task :gerador:generateDebugAssets UP-TO-DATE
+> Task :gerador:mergeDebugAssets
+> Task :gerador:compressDebugAssets
+> Task :gerador:desugarDebugFileDependencies
+> Task :gerador:mergeDebugJniLibFolders
+> Task :gerador:checkDebugDuplicateClasses
+> Task :gerador:mergeDebugNativeLibs NO-SOURCE
+> Task :gerador:mergeLibDexDebug
+> Task :gerador:mergeExtDexDebug
+> Task :gerador:stripDebugDebugSymbols NO-SOURCE
+> Task :gerador:validateSigningDebug
+> Task :gerador:writeDebugAppMetadata
+> Task :gerador:writeDebugSigningConfigVersions
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:processDebugAndroidTestNavigationResources
+> Task :app:compileDebugAndroidTestNavigationResources
+> Task :app:generateDebugAndroidTestResValues
+> Task :app:mapDebugAndroidTestSourceSetPaths
+> Task :app:generateDebugAndroidTestResources
+> Task :app:mergeDebugAndroidTestResources
+> Task :app:processDebugAndroidTestManifest
+> Task :app:javaPreCompileDebugAndroidTest
+> Task :app:mergeDebugAndroidTestShaders
+> Task :app:compileDebugAndroidTestShaders NO-SOURCE
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDebugAndroidTestAssets
+> Task :app:compressDebugAndroidTestAssets
+> Task :app:desugarDebugAndroidTestFileDependencies
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:processDebugAndroidTestResources
+> Task :app:mergeExtDexDebugAndroidTest
+> Task :app:mergeLibDexDebugAndroidTest
+> Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebugAndroidTest
+> Task :app:writeDebugAndroidTestSigningConfigVersions
+> Task :gerador:preDebugAndroidTestBuild SKIPPED
+> Task :gerador:checkDebugAndroidTestAarMetadata
+> Task :gerador:processDebugAndroidTestNavigationResources
+> Task :gerador:compileDebugAndroidTestNavigationResources
+> Task :gerador:generateDebugAndroidTestResValues
+> Task :gerador:mapDebugAndroidTestSourceSetPaths
+> Task :gerador:generateDebugAndroidTestResources
+> Task :gerador:mergeDebugAndroidTestResources
+> Task :gerador:processDebugAndroidTestManifest
+> Task :gerador:javaPreCompileDebugAndroidTest
+> Task :gerador:mergeDebugAndroidTestShaders
+> Task :gerador:compileDebugAndroidTestShaders NO-SOURCE
+> Task :gerador:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :gerador:mergeDebugAndroidTestAssets
+> Task :gerador:compressDebugAndroidTestAssets
+> Task :gerador:desugarDebugAndroidTestFileDependencies
+> Task :gerador:checkDebugAndroidTestDuplicateClasses
+> Task :gerador:mergeExtDexDebugAndroidTest
+> Task :gerador:mergeLibDexDebugAndroidTest
+> Task :gerador:mergeDebugAndroidTestJniLibFolders
+> Task :gerador:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :gerador:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :gerador:validateSigningDebugAndroidTest
+> Task :gerador:writeDebugAndroidTestSigningConfigVersions
+> Task :gerador:processDebugAndroidTestResources
+
+> Task :gerador:compileDebugKotlin
+w: file:///home/runner/work/SportCast/SportCast/gerador/src/main/java/com/filipepimentel/sportcast/gerador/GeradorActivity.kt:42:60 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+
+> Task :gerador:compileDebugJavaWithJavac NO-SOURCE
+> Task :gerador:bundleDebugClassesToCompileJar
+> Task :gerador:bundleDebugClassesToRuntimeJar
+> Task :gerador:processDebugJavaRes
+> Task :gerador:compileDebugUnitTestKotlin NO-SOURCE
+> Task :gerador:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :gerador:processDebugUnitTestJavaRes NO-SOURCE
+> Task :gerador:testDebugUnitTest NO-SOURCE
+> Task :gerador:dexBuilderDebug
+> Task :gerador:mergeDebugGlobalSynthetics
+> Task :gerador:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :gerador:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :gerador:mergeProjectDexDebug
+> Task :gerador:dexBuilderDebugAndroidTest
+> Task :gerador:processDebugAndroidTestJavaRes NO-SOURCE
+> Task :gerador:mergeDebugAndroidTestGlobalSynthetics
+> Task :gerador:mergeProjectDexDebugAndroidTest
+> Task :gerador:mergeDebugAndroidTestJavaResource
+> Task :gerador:mergeDebugJavaResource
+> Task :gerador:packageDebugAndroidTest
+> Task :gerador:createDebugAndroidTestApkListingFileRedirect
+> Task :gerador:assembleDebugAndroidTest
+> Task :gerador:packageDebug
+> Task :gerador:createDebugApkListingFileRedirect
+> Task :gerador:assembleDebug
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/SportCast/SportCast/app/src/main/java/com/filipepimentel/sportcast/EcraEquipas.kt:128:69 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SportCast/SportCast/app/src/main/java/com/filipepimentel/sportcast/EcraJogadores.kt:97:65 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SportCast/SportCast/app/src/main/java/com/filipepimentel/sportcast/EcraPesquisaEquipa.kt:73:65 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SportCast/SportCast/app/src/main/java/com/filipepimentel/sportcast/Equipas.kt:66:42 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SportCast/SportCast/app/src/main/java/com/filipepimentel/sportcast/Estilo.kt:417:11 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SportCast/SportCast/app/src/main/java/com/filipepimentel/sportcast/Estilo.kt:418:11 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SportCast/SportCast/app/src/main/java/com/filipepimentel/sportcast/LeitorLista.kt:49:22 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SportCast/SportCast/app/src/main/java/com/filipepimentel/sportcast/LicencaActivity.kt:86:73 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/SportCast/SportCast/app/src/main/java/com/filipepimentel/sportcast/LoginActivity.kt:48:60 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJavaResource
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:compileDebugAndroidTestKotlin
+> Task :app:testDebugUnitTest
+> Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebugAndroidTest
+> Task :app:mergeDebugAndroidTestGlobalSynthetics
+> Task :app:processDebugAndroidTestJavaRes
+> Task :app:mergeProjectDexDebugAndroidTest
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+> Task :app:assembleDebugAndroidTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797090769342.json
+
+BUILD SUCCESSFUL in 56s
+135 actionable tasks: 135 executed
